@@ -26,7 +26,7 @@ if($('[data-explorer]')){
   const team=$('#team'),clinic=b?.dataset.clinic
   team.href=team.dataset.base+(clinic?'?clinic='+clinic:'')
   team.textContent=clinic==='neurology'?(en?'Browse neurology':'تصفّح أطباء المخ والأعصاب'):clinic?(en?'Browse internal medicine':'تصفّح أطباء الباطنة والقلب'):(en?'Browse available specialties':'تصفّح التخصصات المتاحة')
-  if($('#related')){$('#related').hidden=!['knee','shoulder','head'].includes(area);$('#related').href='/studio#health/'+area}
+  if(import.meta.env.DEV&&$('#related')){$('#related').hidden=!['knee','shoulder','head'].includes(area);$('#related').href='/studio#health/'+area+'/map'}
   history.replaceState({body:{rear,key,zoom}},'',location.pathname)
  }
  points.forEach(b=>b.onclick=()=>{key=b.dataset.key;input.value='';filter();draw()})

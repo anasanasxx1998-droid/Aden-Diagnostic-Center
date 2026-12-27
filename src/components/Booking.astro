@@ -8,12 +8,12 @@ const {en,u}=Astro.props,t=tr(en)
 <h2>{t('خطّط لموعدك|Plan your appointment')}</h2>
 <label>{t('الخدمة أو الطبيب|Service or doctor')}
 <select id="selection"><option value="">{t('استفسار عام|General enquiry')}</option>
-{([[services,main.services],[doctors,main.doctors],[packages,main.packages]] as const).map(([list,name])=><optgroup label={t(name)}>{list.map(i=><option value={i.id}>{t(i.name)}</option>)}</optgroup>)}
+{([[services,main.services],[doctors,main.doctors],[packages,main.packages]] as const).map(([list,name])=><optgroup label={t(name)}>{list.map((i:{id:string|number,name:string})=><option value={i.id}>{t(i.name)}</option>)}</optgroup>)}
 </select></label>
 <label>{t('الفترة المفضلة · حسب التوفر|Preferred time · subject to availability')}
 <select id="when"><option value="">{t('أحدّد الوقت عند الاتصال|Decide during the call')}</option>
 {days.map((s,i)=><option data-owner="general" value={'d'+i}>{t(s)}</option>)}
-{doctors.map(d=>d.slots.map(s=><option hidden data-owner={d.id} value={d.id+s.d+s.p}>{t(days[s.d])} {s.time} {t(shifts[s.p])}</option>))}
+{doctors.map(d=>d.slots.map((s:{d:number,p:number,time:string})=><option hidden data-owner={d.id} value={d.id+s.d+s.p}>{t(days[s.d])} {s.time} {t(shifts[s.p])}</option>))}
 </select></label>
 <p>{t('الوقت تفضيلي. راجع اختيارك ثم اذكره لموظف الحجز هاتفياً. لا تُرسل معلوماتك عبر الموقع.|This is a preference. Review and mention your choice by phone. Nothing is submitted online.')}</p>
 <a class="link" href={u('schedule')}>{t(main.schedule)} ←</a>
@@ -32,7 +32,7 @@ const {en,u}=Astro.props,t=tr(en)
   if(w.selectedOptions[0]?.hidden)w.selectedIndex=0
   document.querySelector('#summary')!.textContent=s.selectedOptions[0].textContent+' · '+w.selectedOptions[0].textContent
   const demo=document.querySelector<HTMLAnchorElement>('#demo-book')
-  if(demo)demo.href='/studio#book/'+s.value+'/'+w.value
+  if(import.meta.env.DEV&&demo)demo.href='/studio#book/'+s.value+'/'+w.value
  }
  const v=location.hash.slice(1)
  if(v&&Array.from(s.options).some(o=>o.value===v))s.value=v

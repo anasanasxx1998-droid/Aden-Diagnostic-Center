@@ -35,10 +35,10 @@ const back=isDoc?'doctors':isNews?'blog':e.group?'services':p.startsWith('packag
 <div class="between"><div class="row"><span>{t('عدد النتائج|Results')} <b data-count>{items.length}</b></span><button class="link" data-reset>{t('مسح المرشحات|Reset')}</button></div>
 {team?<a class="link" href={u(p==='schedule'?'doctors':'schedule')}><CalendarDays size={18}/>{t(main[p==='schedule'?'doctors':'schedule'])}</a>:<button class="link" data-list aria-pressed="false"><List/>{t('تبديل العرض|Switch view')}</button>}</div></div>
 <div class="empty note" hidden>{t('ما وجدنا نتيجة بهذا الاسم أو الفترة. جرّب اختيارًا آخر.|No matches. Try a different search or day.')} <a class="link" href={tel}>{t('اتصل بنا|Call us')}</a></div>
-<div class="grid">{items.map(i=><article class="card" data-item={[i.name,i.desc,i.clinic?.name,i.path].join(' ')} data-group={i.group} data-clinic={i.clinic?.id} data-slots={i.slots?.map(s=>''+s.d+s.p).join(' ')}>
+<div class="grid">{items.map(i=><article class="card" data-item={[i.name,i.desc,i.clinic?.name,i.path].join(' ')} data-group={i.group} data-clinic={i.clinic?.id} data-slots={i.slots?.map((s:{d:number,p:number,time:string})=>''+s.d+s.p).join(' ')}>
 {team?<div class="row"><span class="bubble"><UserRound size={31}/></span><a class="link" href={u(i.clinic.path)}>{t(i.clinic.name)}</a></div>:i.group?<a href={u(i.path)} aria-label={t(i.name)}><img width="88" height="88" loading="lazy" src={'/images/'+i.group+'.webp'} alt=""/></a>:<span class="eyebrow"><Activity/>{t(i.date||main.packages)}</span>}
 <h3><a href={u(i.path)}>{t(i.name)}</a></h3><p>{t(i.desc)}</p>
-{p==='schedule'&&i.slots.map(s=><div class="line" data-slot={''+s.d+s.p}>{hours(s)}</div>)}
+{p==='schedule'&&i.slots.map((s:{d:number,p:number,time:string})=><div class="line" data-slot={''+s.d+s.p}>{hours(s)}</div>)}
 <a class="link" href={u(i.path)}>{t(team?'الملف والمواعيد|Profile & schedule':'التفاصيل|Details')} <ArrowLeft size={18}/></a>
 {team&&<a class="btn outline" href={u('booking#'+i.id)}>{t('اختر هذا الطبيب|Choose this doctor')}</a>}
 </article>)}</div>
@@ -47,7 +47,7 @@ const back=isDoc?'doctors':isNews?'blog':e.group?'services':p.startsWith('packag
 {(isDoc||e.group||p.startsWith('packages/'))&&<div class="split">
 <section class="panel" id="appointments">
 {isDoc&&<><a class="link" href={u(e.clinic.path)}>{t(e.clinic.name)} <ArrowLeft/></a><h2>{t('مواعيد العيادة|Clinic hours')}</h2>
-{e.slots.map(s=><div class="line" data-today={s.d}><b>{t(days[s.d])}</b><span><bdi dir="ltr">{s.time}</bdi> {t(shifts[s.p])}</span></div>)}
+{e.slots.map((s:{d:number,p:number,time:string})=><div class="line" data-today={s.d}><b>{t(days[s.d])}</b><span><bdi dir="ltr">{s.time}</bdi> {t(shifts[s.p])}</span></div>)}
 <p>{t('بحسب إعلانات المركز. يرجى الاتصال لتأكيد الموعد.|Published schedule. Please call to confirm.')}</p><p>{t(e.clinic.desc)}</p></>}
 {others.length>0&&<><h2>{t('الأطباء ومواعيدهم|Doctors and hours')}</h2>{others.map(d=><article class="line"><a href={u(d.path)} class="link">{t(d.name)} <ArrowLeft/></a><p>{d.slots.map(hours).join(' · ')}</p></article>)}<a class="link" href={u('doctors?clinic='+e.id)}>{t('عرض الفريق|View team')}</a></>}
 {!isDoc&&!others.length&&<><h2>{t('قبل الزيارة|Before visiting')}</h2><p>{t('جهّز طلب الطبيب إن وجد، واذكر اسم الخدمة للاستفسار عن التوفر والتحضير والوقت المناسب.|Have your referral ready if available. Ask about availability, preparation and timing.')}</p></>}
