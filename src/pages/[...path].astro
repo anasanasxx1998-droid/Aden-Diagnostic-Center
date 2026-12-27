@@ -1,0 +1,66 @@
+---
+import {main,tr,entries,days,shifts,clinics,groups,services,doctors,packages,posts,faqs,phone,tel} from '../data/site'
+import Layout from '../components/Layout.astro'
+import Home from '../components/Home.astro'
+import Booking from '../components/Booking.astro'
+import Visit from '../components/Visit.astro'
+import {ArrowLeft,Phone,UserRound,CalendarDays,List,Funnel,Activity} from '@lucide/astro'
+import Tools from '../components/Tools.astro'
+type Entry = {path:string;name:string|number;desc?:string|number;id?:string|number;group?:string;date?:string|number;ref?:string|number;clinic?:typeof clinics[number];slots?:typeof doctors[number]['slots']}
+export function getStaticPaths(){return entries.flatMap(e=>[false,true].map(en=>({params:{path:((en?'en/':'')+e.path).replace(/\/$/,'')||undefined},props:{e,en}})))}
+const {e,en}: {e:Entry,en:boolean}=Astro.props,t=tr(en),u=(p='')=>(en?'/en/':'/')+p
+const {path:p,name,desc}=e
+const category=p==='services/radiology'?'radiology':p
+const team=['doctors','schedule'].includes(p), isDoc=p.startsWith('doctors/'), isNews=p.startsWith('blog/')
+const items:Entry[]=team?doctors:p==='packages'?packages:p==='blog'?posts:p==='services'?services:services.filter(s=>s.group===category)
+const filters:[string,string,(string|number)[][]][]=team?[['clinic','التخصص|Specialty',clinics.map(c=>[c.id,c.name])],['day','اليوم|Day',days.map((d,i)=>[i,d])],['period','الفترة|Shift',shifts.map((s,i)=>[i,s])]]:p==='services'?[['group','القسم|Department',Object.entries(groups)]]:[]
+const others=doctors.filter(d=>d.clinic===e)
+const hours=(slot:Entry["slots"][number])=>[t(days[slot.d]),slot.time,t(shifts[slot.p])].join(' ')
+const back=isDoc?'doctors':isNews?'blog':e.group?'services':p.startsWith('packages/')?'packages':''
+---
+<Layout {...{en,path:p,title:t(name),desc:t(desc)}}>
+{!p?<Home {en} {u}/>:<>
+{!isNews&&!["tools","body-map"].includes(p)&&<div class:list={['intro',{person:isDoc}]}><div class="wrap between"><div><a class="link" href={u(back)}>{back?t(main[back]):t('الرئيسية|Home')} / </a>
+<h1>{t(name)}</h1>{desc&&<p>{t(desc)}</p>}</div>
+{isDoc?<span class="bubble"><UserRound size={50}/></span>:e.group?<img width="132" height="132" src={'/images/'+e.group+'.webp'} alt=""/>:null}</div></div>}
+<div class="wrap block">
+{items.length>0&&<section data-filter>
+<div class="spaced">
+{p==='packages'&&<p class="note">{t('أسماء باقات سابقة للاستفسار فقط. اتصل للتحقق من توفرها ومحتواها وسعرها قبل الزيارة.|Past packages are listed for enquiries only. Check availability, contents and price before visiting.')}</p>}
+{category in groups&&<div class="row spaced"><img width="86" height="86" src={'/images/'+category+'.webp'} alt=""/><p>{t({clinics:'اختر العيادة لتعرف مواعيد أطبائها.|Choose a clinic to see its schedule.',radiology:'اتصل قبل الزيارة لمعرفة التحضير المناسب لنوع التصوير المطلوب.|Call about preparation for your scan.',examinations:'تصفّح فئات الفحوصات واسأل المختبر عن التحليل المطلوب.|Browse test categories and call to confirm your test.'}[category])}</p></div>}
+<input type="search" aria-label={t('بحث|Search')} placeholder={t(team?'ابحث باسم الطبيب أو التخصص|Search doctors or specialties':'اكتب كلمة للبحث|Search by keyword')}/>
+{filters.length>0&&<><button class="mobile chip" data-show><Funnel size={18}/>{t('تصفية|Funnels')}</button><div class="row sheet" style="margin-block:16px">
+{filters.map(([f,label,list])=><select name={f} aria-label={t(label)}><option value="">{t(label)} · {t('الكل|All')}</option>{list.map(([key,s])=><option value={key}>{t(s)}</option>)}</select>)}
+<button class="mobile btn" data-apply>{t('عرض النتائج|Show results')} (<span data-count></span>)</button></div></>}
+<div class="between"><div class="row"><span>{t('عدد النتائج|Results')} <b data-count>{items.length}</b></span><button class="link" data-reset>{t('مسح المرشحات|Reset')}</button></div>
+{team?<a class="link" href={u(p==='schedule'?'doctors':'schedule')}><CalendarDays size={18}/>{t(main[p==='schedule'?'doctors':'schedule'])}</a>:<button class="link" data-list aria-pressed="false"><List/>{t('تبديل العرض|Switch view')}</button>}</div></div>
+<div class="empty note" hidden>{t('ما وجدنا نتيجة بهذا الاسم أو الفترة. جرّب اختيارًا آخر.|No matches. Try a different search or day.')} <a class="link" href={tel}>{t('اتصل بنا|Call us')}</a></div>
+<div class="grid">{items.map(i=><article class="card" data-item={[i.name,i.desc,i.clinic?.name,i.path].join(' ')} data-group={i.group} data-clinic={i.clinic?.id} data-slots={i.slots?.map(s=>''+s.d+s.p).join(' ')}>
+{team?<div class="row"><span class="bubble"><UserRound size={31}/></span><a class="link" href={u(i.clinic.path)}>{t(i.clinic.name)}</a></div>:i.group?<a href={u(i.path)} aria-label={t(i.name)}><img width="88" height="88" loading="lazy" src={'/images/'+i.group+'.webp'} alt=""/></a>:<span class="eyebrow"><Activity/>{t(i.date||main.packages)}</span>}
+<h3><a href={u(i.path)}>{t(i.name)}</a></h3><p>{t(i.desc)}</p>
+{p==='schedule'&&i.slots.map(s=><div class="line" data-slot={''+s.d+s.p}>{hours(s)}</div>)}
+<a class="link" href={u(i.path)}>{t(team?'الملف والمواعيد|Profile & schedule':'التفاصيل|Details')} <ArrowLeft size={18}/></a>
+{team&&<a class="btn outline" href={u('booking#'+i.id)}>{t('اختر هذا الطبيب|Choose this doctor')}</a>}
+</article>)}</div>
+{['services','examinations'].includes(p)&&<div class="row block">{['clinics','examinations','services/radiology','packages'].filter(x=>x!==p).map(x=><a class="chip" href={u(x)}>{t(main[x])}</a>)}</div>}
+</section>}
+{(isDoc||e.group||p.startsWith('packages/'))&&<div class="split">
+<section class="panel" id="appointments">
+{isDoc&&<><a class="link" href={u(e.clinic.path)}>{t(e.clinic.name)} <ArrowLeft/></a><h2>{t('مواعيد العيادة|Clinic hours')}</h2>
+{e.slots.map(s=><div class="line" data-today={s.d}><b>{t(days[s.d])}</b><span><bdi dir="ltr">{s.time}</bdi> {t(shifts[s.p])}</span></div>)}
+<p>{t('بحسب إعلانات المركز. يرجى الاتصال لتأكيد الموعد.|Published schedule. Please call to confirm.')}</p><p>{t(e.clinic.desc)}</p></>}
+{others.length>0&&<><h2>{t('الأطباء ومواعيدهم|Doctors and hours')}</h2>{others.map(d=><article class="line"><a href={u(d.path)} class="link">{t(d.name)} <ArrowLeft/></a><p>{d.slots.map(hours).join(' · ')}</p></article>)}<a class="link" href={u('doctors?clinic='+e.id)}>{t('عرض الفريق|View team')}</a></>}
+{!isDoc&&!others.length&&<><h2>{t('قبل الزيارة|Before visiting')}</h2><p>{t('جهّز طلب الطبيب إن وجد، واذكر اسم الخدمة للاستفسار عن التوفر والتحضير والوقت المناسب.|Have your referral ready if available. Ask about availability, preparation and timing.')}</p></>}
+{faqs.slice(3,5).map(([q,a])=><details><summary>{t(q)}</summary><p>{t(a)}</p></details>)}
+</section>
+<aside class="note stick"><h2>{t(main.booking)}</h2><p>{t(name)}</p><div class="row"><a class="btn" href={u('booking#'+e.id)}><CalendarDays/>{t('اطلب موعدًا|Request appointment')}</a><a class="link" href={tel}><Phone size={18}/>{phone}</a></div><a class="link" href={u('visit')}>{t(main.visit)} <ArrowLeft/></a>
+{isDoc&&import.meta.env.DEV&&<div><a class="link" href={'/studio#consult'}>تجربة الاستشارة · محاكاة فقط</a></div>}</aside>
+</div>}
+{(p==='tools'||p==='body-map'||p.startsWith('calculators'))&&<Tools {p} {en} {u}/>}
+{p==="energy-guide"&&<article class="wrap read"><h2>{t("الطاقة في الراحة|At rest")}</h2><p>{t("يحتاج الجسم إلى الطاقة حتى في الراحة لدعم وظائفه مثل التنفس وعمل القلب. تقدّر معادلة ميفلين هذا الجزء من احتياج البالغين.|Breathing and heart function require energy even at rest. The Mifflin equation estimates resting needs.")}</p><h2 id="daily">{t("ماذا يضيف النشاط؟|What changes with activity?")}</h2><p>{t("المشي والعمل والحركة ترفع استهلاك الطاقة. نستخدم معاملًا تقريبيًا للنشاط لتقدير الاحتياج اليومي في |Movement raises energy use. Explore approximate activity multipliers with the ")}<a class="link" href={u("calculators/energy")}>{t("حاسبة السعرات اليومية|daily calorie calculator")}</a>.</p><a class="link" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin et al., 1990 ↗</a></article>}
+{p==='booking'&&<Booking {en} {u}/>}
+{['visit','contact','faq','about','privacy'].includes(p)&&<Visit {p} {en} {u}/>}
+{isNews&&<article class="wrap read"><a href={u('blog')} class="link">{t(main.blog)} / {t(e.date)}</a><h1>{t(name)}</h1><p>{t(desc)}</p><div class="row"><a class="link" href={'https://www.adngad.net/news/'+e.ref} target="_blank">{t('المصدر · عدن الغد|Source · Aden Alghad')} ↗</a><button class="chip" data-copy={u(p)}>{t('نسخ رابط الخبر|Copy article link')}</button></div><h2>{t('أخبار مرتبطة|Related')}</h2>{posts.filter(x=>x!==e).map(x=><a class="line" href={u(x.path)}>{t(x.name)}<ArrowLeft/></a>)}</article>}
+</div></>}
+</Layout>
+<style>.person .bubble{width:110px;background:white}@media(max-width:740px){.intro img,.person .bubble{display:none}}</style>

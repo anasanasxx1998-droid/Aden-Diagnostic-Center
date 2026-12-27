@@ -1,0 +1,71 @@
+---
+import {tr,main,groups,doctors,posts,address,tel,phone,faqs} from '../data/site'
+import {Activity,Phone,MapPin,ArrowLeft,Search,CalendarDays,Stethoscope,Calculator,Scan,UserRound} from '@lucide/astro'
+const {en,u}=Astro.props,t=tr(en)
+const info=['تعرّف على التخصصات والأطباء|Meet our specialists','فحوصات عامة وتخصصية|General and specialized tests','الأشعة السينية وسونار النساء|X-ray and ultrasound']
+const urls=['clinics','examinations','services/radiology']
+---
+<section class="hero">
+<img src="/images/lens1817.webp" srcset="/images/lens960.webp 960w, /images/lens1817.webp 1817w" sizes="(max-width:720px) 145vw,100vw" width="1817" height="866" fetchpriority="high" alt=""/>
+<div class="wrap"><div class="copy">
+<div class="eyebrow"><Activity color="#c52332" size={35}/>{t('رؤية حديثة في التشخيص|A modern approach to diagnosis')}</div>
+<h1>{t('مركز ومختبرات|Aden Diagnostic')} <span>{t('عدن التشخيصي|Center & Laboratories')}</span></h1>
+<p>{t('مختبرات طبية، قسم أشعة وعيادات تخصصية في شارع التسعين بالمنصورة|Laboratory tests, radiology and specialty clinics on 90 Street in Al Mansoura.')}</p>
+<div class="row"><a class="btn" href={u('booking')}><CalendarDays size={21}/>{t('اطلب موعدًا|Request a visit')}</a><a class="btn outline" href={u('services')}><Stethoscope size={21}/>{t('استكشف الخدمات|Explore services')}</a></div>
+<div class="place"><MapPin color="var(--red)" size={19}/>{t('عدن، كابوتا، أمام فندق الهملايا|Opposite Himalaya Hotel, Aden')} <a class="link" href={u('contact')}>{t('الاتجاهات|Directions')} ↗</a></div>
+</div></div>
+</section>
+<div class="wrap">
+<div class="choices">{Object.entries(groups).map(([k,name],i)=><a class="choice" href={u(urls[i])}><div><h2>{t(name)}</h2><p>{t(info[i])}</p><span>{t(['تصفّح العيادات|Clinics','تصفّح الفحوصات|Browse tests','خدمات الأشعة|Imaging'][i])}<ArrowLeft size={19}/></span></div><img src={'/images/'+k+'.webp'} width="116" height="116" alt=""/></a>)}</div>
+<div class="quick between"><button class="link" data-search><Search/>{t('عن ماذا تبحث؟|What are you looking for?')}</button><a class="link" href={u('schedule')}><CalendarDays/>{t('مواعيد الأطباء|Doctor hours')}</a><a href={tel} class="link"><Phone size={20}/>{t('لتأكيد دوام اليوم|Confirm today’s hours')} <bdi>{phone}</bdi></a></div>
+<section class="note tools between"><div><span class="eyebrow"><Scan/>{t(main.tools)}</span><h2>{t('بماذا نقدر نساعدك اليوم؟|How can we help you today?')}</h2></div>
+<div class="row"><a class="btn" href={u('body-map')}>{t('استكشف الجسم|Explore the body')}</a><a class="btn outline" href={u('calculators')}><Calculator size={19}/>{t('الحاسبات|Calculators')}</a></div></section>
+<section class="block"><div class="between"><h2>{t('زيارتك خطوة بخطوة|Plan your visit')}</h2><a class="link" href={u('visit')}>{t(main.visit)} <ArrowLeft/></a></div>
+<div class="grid">{['خطّط للزيارة|Plan ahead','الوصول والاستقبال|Directions and arrival','بعد الزيارة|After the visit'].map((n,i)=><a class="line" href={u('visit#step'+i)}><span class="bubble">0{i+1}</span><b>{t(n)}</b><ArrowLeft/></a>)}</div>
+</section>
+<section class="gallery" data-gallery>
+{['examinations','radiology','clinics'].map((k,i)=><figure hidden={i>0}><img loading="lazy" width={i?360:960} height={i?360:458} src={i?'/images/'+k+'.webp':'/images/lens960.webp'} alt=""/><figcaption><small>{t('دليل الأقسام · صور توضيحية|Departments · Illustrative images')}</small><h2>{t(groups[k])}</h2><p>{t(info[[1,2,0][i]])}</p><a class="link" href={u(urls[[1,2,0][i]])}>{t('استكشف القسم|Explore department')} <ArrowLeft/></a></figcaption></figure>)}
+<div class="row">{['examinations','radiology','clinics'].map((k,i)=><button class="chip" aria-pressed={i===0}>{t(groups[k])}</button>)}</div></section>
+<section class="block"><div class="between"><h2>{t('تعرّف على فريقنا|Meet the team')}</h2><a class="link" href={u('doctors')}>{t('جميع الأطباء|All doctors')}<ArrowLeft/></a></div>
+<div class="grid">{[0,2,4].map(i=><a class="card" href={u(doctors[i].path)}><span class="bubble"><UserRound/></span><h3>{t(doctors[i].name)}</h3><p>{t(doctors[i].desc)}</p><span class="link">{t('الملف والمواعيد|Profile and hours')} <ArrowLeft/></span></a>)}</div></section>
+<section class="pair"><div><h2>{t('عن مركز عدن التشخيصي|About the center')}</h2><p>{t(posts[2].desc)}</p><a class="link" href={u('about')}>{t('قصة المركز|Our story')} <ArrowLeft/></a></div><div><h2>{t('قبل زيارتك|Before visiting')}</h2>{faqs.slice(0,3).map(([q,a])=><details><summary>{t(q)}</summary>{t(a)}</details>)}<a class="link" href={u('faq')}>{t(main.faq)}</a></div></section>
+<section class="block"><div class="between"><h2>{t('أخبار المركز|Center news')}</h2><a class="link" href={u('blog')}>{t(main.blog)}</a></div><div class="grid">{posts.map(p=><a class="card" href={u(p.path)}><span class="eyebrow">{t(p.date)}</span><h3>{t(p.name)}</h3></a>)}</div></section>
+<section class="note between spaced"><div><h2>{t('موقع المركز|Location')}</h2>{t(address)}</div><a class="btn" href={u('contact')}><MapPin/>{t('كيف أصل إلى المركز؟|Get directions')}</a></section>
+</div>
+<style>
+.hero{position:relative;isolation:isolate;background:#eff9ff;overflow:hidden}
+.hero>img,.hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 68%;z-index:-2}
+.hero>img{animation:lens 1s ease-out;transform-origin:30% 70%}
+@keyframes lens{from{transform:scale(1.055)}}
+.hero:after{content:'';background:linear-gradient(90deg,transparent 37%,#eff9ffeb 59%,#f1f9ff 86%,#e8f6ff);z-index:-1}
+.copy{width:51%;padding-block:clamp(50px,4.6vw,78px) clamp(98px,8vw,145px)}
+.copy .eyebrow{font-size:1.3rem}
+h1{font-size:clamp(2.6rem,4.22vw,4rem);line-height:1.36;margin:14px 0 18px}h1 span{display:block;color:var(--blue)}
+.copy p{font-size:clamp(1.16rem,1.55vw,1.4rem);max-width:18em;line-height:1.7;margin-bottom:27px}
+.copy .btn{font-size:1.12rem;min-height:55px;padding-inline:28px}
+.place,.choice span{display:flex;gap:9px;align-items:center;font-weight:500;font-size:1rem;flex-wrap:wrap}
+.place{margin-top:12px}.place a{margin-inline-start:8px}
+.choices{display:grid;position:relative;margin-top:clamp(-80px,-5vw,-60px);grid-template-columns:repeat(3,1fr);gap:22px}
+.choice{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#f1f9ff,white 59%);border:1px solid #dbeaf5;border-radius:22px;box-shadow:var(--shadow);padding:clamp(18px,2.15vw,34px) 6%}
+.choice img{width:31%;filter:drop-shadow(0 10px 8px #06426b1c);transition:transform .2s}.choice:hover img{transform:translateY(-4px) rotate(-3deg)}
+.choice h2{font-size:clamp(1.08rem,1.5vw,1.4rem)}.choice span{font-weight:600;color:var(--blue)}.choice p{font-size:1rem;margin:6px 0 16px}
+.quick{margin:32px 0;padding:14px 0;border-block:1px solid var(--line)}
+.tools{padding:4%;background:linear-gradient(110deg,#d7efff,#f0f9ff)}
+.gallery{background:linear-gradient(110deg,#d9f1ff,#f3faff);border-radius:22px;overflow:hidden}
+figure{display:flex;margin:0;align-items:center;justify-content:space-between}
+figure img{width:48%;height:290px;object-fit:contain;order:2;margin-block:16px}
+figure:first-child img{object-fit:cover;object-position:left;margin:0;mask-image:linear-gradient(90deg,black 70%,transparent)}
+figcaption{padding:4%}.gallery .row{padding:18px 4%;gap:8px}
+:global(html[lang=en]) .hero>img,:global(html[lang=en]) .hero:after{scale:-1 1}
+:global(html[lang=en]) h1{font-size:clamp(2rem,3.2vw,3rem)}
+@media(max-width:1020px){.choice{flex-direction:column-reverse;text-align:center}.choice img{width:80px}.choice span{justify-content:center}.copy{width:55%}.copy .btn{padding-inline:14px;font-size:1rem}.hero:after{background:linear-gradient(90deg,transparent 26%,#eff9fff5 52%)}.place{font-size:.9rem}h1{font-size:5vw}}
+@media(max-width:720px){
+.hero{--h:clamp(240px,66vw,340px)}.copy{width:100%;display:flex;flex-direction:column;text-align:center;align-items:center;padding:29px 0 calc(var(--h) + 4px)}
+.hero>img,.hero:after{inset:auto auto 0 0;height:var(--h);width:140%;max-width:none;object-position:24% 80%}.hero:after{background:linear-gradient(#eff9ff,transparent 34%)}
+.copy .eyebrow{font-size:1.05rem}.copy h1{font-size:clamp(1.85rem,8.9vw,2.5rem);margin:9px 0 12px}.copy p{font-size:1.06rem;margin-bottom:17px;text-wrap:balance}
+.copy .row{gap:9px;justify-content:center}.copy .btn{min-height:48px;padding-inline:11px;gap:6px}.place{margin-top:5px;font-size:.85rem;gap:4px;justify-content:center}
+.choices{margin-top:-27px;grid-template-columns:1fr;gap:14px}.choice{flex-direction:row;text-align:start}.choice img{width:26%}.choice span{justify-content:flex-start}.choice p{font-size:.92rem;margin-bottom:8px}
+figure{flex-direction:column-reverse;align-items:stretch}figure img{width:100%;height:184px}.gallery .chip{padding-inline:8px;font-size:.9rem}
+}
+@media(max-width:365px){.copy .btn :global(svg){display:none}}
+</style>
