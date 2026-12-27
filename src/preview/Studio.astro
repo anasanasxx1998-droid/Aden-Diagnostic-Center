@@ -1,59 +1,301 @@
 ---
-import Layout from '../components/Layout.astro'
-import {drugs,topics} from './knowledge'
-import {doctors,services,packages} from '../data/site'
-import {ArrowLeft,FlaskConical} from '@lucide/astro'
-const menu={drugs:'الموسوعة الدوائية',reminders:'تذكيراتي',health:'الأمراض والأعراض',book:'طلب موعد',consult:'الاستشارة عن بُعد',feedback:'الملاحظات'}
+import Layout from '../components/Layout.astro';
+import { drugs, topics } from './knowledge';
+import { doctors, services, packages } from '../data/site';
+import { ArrowLeft, FlaskConical } from '@lucide/astro';
+const menu = {
+  drugs: 'الموسوعة الدوائية',
+  reminders: 'تذكيراتي',
+  health: 'الأمراض والأعراض',
+  book: 'طلب موعد',
+  consult: 'الاستشارة عن بُعد',
+  feedback: 'الملاحظات',
+};
 ---
+
 <Layout title="معاينة خاصة" lab>
-<div class="wrap block studio" data-choices={JSON.stringify([...doctors,...services,...packages].map(x=>[x.id,String(x.name).split('|')[0]]))}>
-<div class="row"><FlaskConical color="#b52132"/><h1>معاينة خاصة</h1></div>
-<p class="warn">تجربة محلية ببيانات افتراضية فقط. المواد الطبية مسودات تنتظر المراجعة. لا تُدخل معلومات حقيقية. لا يتم الإرسال أو الدفع أو التواصل مع أي طبيب.</p>
-<nav class="row spaced">{Object.entries(menu).map(([id,label])=><a class="chip" href={'#'+id}>{label}</a>)}</nav>
-{['drugs','health'].map((k,i)=><section data-pane={k} hidden>
-<div data-index data-filter>
-<h2>{menu[k]}</h2>
-<input type="search" placeholder={i?'ابحث بالاسم أو منطقة الجسم':'اكتب اسم الدواء أو المادة الفعالة'} aria-label="البحث في الموسوعة"/>
-<div class="row spaced"><select name="type" aria-label="الفهرس"><option value="">الكل</option>
-{i?<><option value="d">أبحث عن مرض</option><option value="s">لديّ عرض أريد فهمه</option></>:drugs.map(d=><option value={d.id}>{d.name[0]} · {d.trade[0]}</option>)}</select>
-<button class="link" data-reset>مسح البحث</button>{i&&<a class="link" href="/body-map">خريطة الجسم</a>}</div>
-<p class="empty note" hidden>ما وجدنا نتيجة بهذا الاسم. جرّب اسمًا آخر أو امسح البحث أعلاه.</p>
-<div class="grid">{i?topics.map(a=><a data-type={a.symptom?'s':'d'} class="card" data-item={a.name+' '+a.keys} href={'#health/'+a.id}><span class="eyebrow">{a.symptom?'عَرَض':'مرض'}</span><h3>{a.name}</h3><p>{a.desc}</p><ArrowLeft/></a>):drugs.map(d=><a data-type={d.id} class="card" data-item={[d.name,d.trade,d.ingredient].join(' ')} href={'#drugs/'+d.id}><span class="eyebrow">{d.ingredient}</span><h3>{d.name} <bdi>{d.trade}</bdi></h3><p>{d.form}</p><ArrowLeft/></a>)}</div>
-</div>
-</section>)}
-{drugs.map(d=><article class="read wrap" hidden data-pane={'drugs/'+d.id}>
-<a class="link" href="#drugs">← دليل الأدوية</a><h2>{d.name} <bdi>{d.trade}</bdi></h2><p>{d.ingredient} · {d.form}</p><p class="warn">{d.risk}</p>
-<a class="btn" href={'#reminders/'+d.id}>ذكّرني بموعد الدواء</a>
-<div class="row">{['الاستعمال','آثار جانبية','احتياطات','التداخلات','الحفظ','المصادر'].map((n,i)=><button class="link" data-jump={d.id+i}>{n}</button>)}</div>
-{[d.use,d.common,d.care,d.inter+' هذه أمثلة فقط. عدم ذكر تداخل لا ينفيه.','اتبع شروط العبوة واحفظ الدواء بعيدًا عن متناول الأطفال.'].map((s,i)=><section id={d.id+i}><h3>{['الاستعمال','آثار جانبية','احتياطات','التداخلات','الحفظ'][i]}</h3><p>{s}</p></section>)}
-<div id={d.id+5}>الولايات المتحدة · مثال تعبئة لا يدل على التوفر محليًا. لم تُعتمد نسخة النشرة أو تاريخ مراجعتها بعد.
-<div class="row"><a class="link" rel="noreferrer" target="_blank" href={'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(d.key)}>نشرات DailyMed ↗</a><a class="link" target="_blank" rel="noreferrer" href={'https://medlineplus.gov/druginfo/meds/'+d.ref+'.html'}>MedlinePlus ↗</a></div></div>
-</article>)}
-{topics.map(a=><article class="split" hidden data-pane={'health/'+a.id}><div>
-<span class="eyebrow">{a.symptom?'عَرَض':'مرض'} · مسودة</span><h2>{a.name}</h2><p>{a.desc}</p>
-<div class="warn" id={a.id+'alert'}>{a.risk}</div><h3 id={a.id+'info'}>{a.symptom?'ما الذي تصفه للطبيب؟':'الأعراض وعوامل الخطورة'}</h3><p>{a.info}</p>
-{a.prevent&&<><h3>الوقاية ومتى تراجع الطبيب</h3><p>{a.prevent}</p><details><summary>هل تكفي الأعراض للتشخيص؟</summary>لا، قد تغيب الأعراض. يحدّد المختص الفحوصات المناسبة.</details></>}
-<h3 id={a.id+'team'}>التخصصات</h3><p>{a.team}</p>{a.clinic&&<a class="link" href={'/doctors?clinic='+a.clinic}>أطباء المركز في هذا التخصص</a>}
-<p>لم تُراجع هذه المسودة طبيًا من المركز.</p><a class="link" rel="noreferrer" target="_blank" href={a.url}>المصدر · {new URL(a.url).hostname} ↗</a></div>
-<aside class="note stick"><h3>في هذه الصفحة</h3>{['علامات الخطر','التفاصيل','التخصصات'].map((s,i)=><div><button class="link" data-jump={a.id+['alert','info','team'][i]}>{s}</button></div>)}<a class="line" href="#health">الموسوعة</a>{a.symptom&&<a class="line" href={'/body-map#'+a.area} data-back-map>العودة للخريطة</a>}</aside>
-</article>)}
-<section data-pane="reminders" hidden>
-<div class="split"><div class="panel"><h2>تذكيراتي</h2><p>توقيت جهازك · تعمل التذكيرات أثناء بقاء الصفحة مفتوحة ونشطة فقط، وتُمسح عند إغلاقها أو تحديثها.</p>
-<form id="remind"><label>المستحضر<select name="drug">{drugs.map(d=><option value={d.id}>{d.name} · {d.form}</option>)}</select></label>
-<label>الوقت وفق الوصفة<input type="time" name="time" required/></label>
-<label><input name="repeat" type="checkbox"/> تكرار يومي</label>
-<div class="note spaced"><b>معاينة الإشعار</b><p>حان وقت تذكيرك الشخصي</p><output id="at"></output></div>
-<div class="row"><button class="btn" type="submit">تفعيل التذكير</button><button class="link" type="button" id="calendar">إضافة تذكير عام للتقويم</button></div>
-<p role="status" id="notice"></p></form></div>
-<div class="note"><h2>المواعيد التالية</h2><div id="upcoming"></div></div></div>
-</section>
-<section data-pane="flow" id="flow" hidden></section>
-</div>
+  <div
+    class="wrap block studio"
+    data-choices={JSON.stringify(
+      [...doctors, ...services, ...packages].map((x) => [x.id, String(x.name).split('|')[0]]),
+    )}
+  >
+    <div class="row">
+      <FlaskConical color="#b52132" />
+      <h1>معاينة خاصة</h1>
+    </div>
+    <p class="warn">
+      تجربة محلية ببيانات افتراضية فقط. المواد الطبية مسودات تنتظر المراجعة. لا تُدخل معلومات حقيقية. لا يتم
+      الإرسال أو الدفع أو التواصل مع أي طبيب.
+    </p>
+    <nav class="row spaced">
+      {Object.entries(menu).map(([id, label]) => (
+        <a class="chip" href={'#' + id}>
+          {label}
+        </a>
+      ))}
+    </nav>
+    {['drugs', 'health'].map((k, i) => (
+      <section data-pane={k} hidden>
+        <div data-index data-filter>
+          <h2>{menu[k]}</h2>
+          <input
+            type="search"
+            placeholder={i ? 'ابحث بالاسم أو منطقة الجسم' : 'اكتب اسم الدواء أو المادة الفعالة'}
+            aria-label="البحث في الموسوعة"
+          />
+          <div class="row spaced">
+            <select name="type" aria-label="الفهرس">
+              <option value="">الكل</option>
+              {i ? (
+                <>
+                  <option value="d">أبحث عن مرض</option>
+                  <option value="s">لديّ عرض أريد فهمه</option>
+                </>
+              ) : (
+                drugs.map((d) => (
+                  <option value={d.id}>
+                    {d.name[0]} · {d.trade[0]}
+                  </option>
+                ))
+              )}
+            </select>
+            <button class="link" data-reset>
+              مسح البحث
+            </button>
+            {i && (
+              <a class="link" href="/body-map">
+                خريطة الجسم
+              </a>
+            )}
+          </div>
+          <p class="empty note" hidden>
+            ما وجدنا نتيجة بهذا الاسم. جرّب اسمًا آخر أو امسح البحث أعلاه.
+          </p>
+          <div class="grid">
+            {i
+              ? topics.map((a) => (
+                  <a
+                    data-type={a.symptom ? 's' : 'd'}
+                    class="card"
+                    data-item={a.name + ' ' + a.keys}
+                    href={'#health/' + a.id}
+                  >
+                    <span class="eyebrow">{a.symptom ? 'عَرَض' : 'مرض'}</span>
+                    <h3>{a.name}</h3>
+                    <p>{a.desc}</p>
+                    <ArrowLeft />
+                  </a>
+                ))
+              : drugs.map((d) => (
+                  <a
+                    data-type={d.id}
+                    class="card"
+                    data-item={[d.name, d.trade, d.ingredient].join(' ')}
+                    href={'#drugs/' + d.id}
+                  >
+                    <span class="eyebrow">{d.ingredient}</span>
+                    <h3>
+                      {d.name} <bdi>{d.trade}</bdi>
+                    </h3>
+                    <p>{d.form}</p>
+                    <ArrowLeft />
+                  </a>
+                ))}
+          </div>
+        </div>
+      </section>
+    ))}
+    {drugs.map((d) => (
+      <article class="read wrap" hidden data-pane={'drugs/' + d.id}>
+        <a class="link" href="#drugs">
+          ← دليل الأدوية
+        </a>
+        <h2>
+          {d.name} <bdi>{d.trade}</bdi>
+        </h2>
+        <p>
+          {d.ingredient} · {d.form}
+        </p>
+        <p class="warn">{d.risk}</p>
+        <a class="btn" href={'#reminders/' + d.id}>
+          ذكّرني بموعد الدواء
+        </a>
+        <div class="row">
+          {['الاستعمال', 'آثار جانبية', 'احتياطات', 'التداخلات', 'الحفظ', 'المصادر'].map((n, i) => (
+            <button class="link" data-jump={d.id + i}>
+              {n}
+            </button>
+          ))}
+        </div>
+        {[
+          d.use,
+          d.common,
+          d.care,
+          d.inter + ' هذه أمثلة فقط. عدم ذكر تداخل لا ينفيه.',
+          'اتبع شروط العبوة واحفظ الدواء بعيدًا عن متناول الأطفال.',
+        ].map((s, i) => (
+          <section id={d.id + i}>
+            <h3>{['الاستعمال', 'آثار جانبية', 'احتياطات', 'التداخلات', 'الحفظ'][i]}</h3>
+            <p>{s}</p>
+          </section>
+        ))}
+        <div id={d.id + 5}>
+          الولايات المتحدة · مثال تعبئة لا يدل على التوفر محليًا. لم تُعتمد نسخة النشرة أو تاريخ مراجعتها بعد.
+          <div class="row">
+            <a
+              class="link"
+              rel="noreferrer"
+              target="_blank"
+              href={'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=' + encodeURIComponent(d.key)}
+            >
+              نشرات DailyMed ↗
+            </a>
+            <a
+              class="link"
+              target="_blank"
+              rel="noreferrer"
+              href={'https://medlineplus.gov/druginfo/meds/' + d.ref + '.html'}
+            >
+              MedlinePlus ↗
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+    {topics.map((a) => (
+      <article class="split" hidden data-pane={'health/' + a.id}>
+        <div>
+          <span class="eyebrow">{a.symptom ? 'عَرَض' : 'مرض'} · مسودة</span>
+          <h2>{a.name}</h2>
+          <p>{a.desc}</p>
+          <div class="warn" id={a.id + 'alert'}>
+            {a.risk}
+          </div>
+          <h3 id={a.id + 'info'}>{a.symptom ? 'ما الذي تصفه للطبيب؟' : 'الأعراض وعوامل الخطورة'}</h3>
+          <p>{a.info}</p>
+          {a.prevent && (
+            <>
+              <h3>الوقاية ومتى تراجع الطبيب</h3>
+              <p>{a.prevent}</p>
+              <details>
+                <summary>هل تكفي الأعراض للتشخيص؟</summary>لا، قد تغيب الأعراض. يحدّد المختص الفحوصات المناسبة.
+              </details>
+            </>
+          )}
+          <h3 id={a.id + 'team'}>التخصصات</h3>
+          <p>{a.team}</p>
+          {a.clinic && (
+            <a class="link" href={'/doctors?clinic=' + a.clinic}>
+              أطباء المركز في هذا التخصص
+            </a>
+          )}
+          <p>لم تُراجع هذه المسودة طبيًا من المركز.</p>
+          <a class="link" rel="noreferrer" target="_blank" href={a.url}>
+            المصدر · {new URL(a.url).hostname} ↗
+          </a>
+        </div>
+        <aside class="note stick">
+          <h3>في هذه الصفحة</h3>
+          {['علامات الخطر', 'التفاصيل', 'التخصصات'].map((s, i) => (
+            <div>
+              <button class="link" data-jump={a.id + ['alert', 'info', 'team'][i]}>
+                {s}
+              </button>
+            </div>
+          ))}
+          <a class="line" href="#health">
+            الموسوعة
+          </a>
+          {a.symptom && (
+            <a class="line" href={'/body-map#' + a.area} data-back-map>
+              العودة للخريطة
+            </a>
+          )}
+        </aside>
+      </article>
+    ))}
+    <section data-pane="reminders" hidden>
+      <div class="split">
+        <div class="panel">
+          <h2>تذكيراتي</h2>
+          <p>
+            توقيت جهازك · تعمل التذكيرات أثناء بقاء الصفحة مفتوحة ونشطة فقط، وتُمسح عند إغلاقها أو تحديثها.
+          </p>
+          <form id="remind">
+            <label>
+              المستحضر
+              <select name="drug">
+                {drugs.map((d) => (
+                  <option value={d.id}>
+                    {d.name} · {d.form}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              الوقت وفق الوصفة
+              <input type="time" name="time" required />
+            </label>
+            <label>
+              <input name="repeat" type="checkbox" /> تكرار يومي
+            </label>
+            <div class="note spaced">
+              <b>معاينة الإشعار</b>
+              <p>حان وقت تذكيرك الشخصي</p>
+              <output id="at"></output>
+            </div>
+            <div class="row">
+              <button class="btn" type="submit">
+                تفعيل التذكير
+              </button>
+              <button class="link" type="button" id="calendar">
+                إضافة تذكير عام للتقويم
+              </button>
+            </div>
+            <p role="status" id="notice"></p>
+          </form>
+        </div>
+        <div class="note">
+          <h2>المواعيد التالية</h2>
+          <div id="upcoming"></div>
+        </div>
+      </div>
+    </section>
+    <section data-pane="flow" id="flow" hidden></section>
+  </div>
 </Layout>
 <script src="./studio.js"></script>
 <style>
-.studio h3{margin-top:14px}.studio input,.studio select{margin-block:14px}.studio nav .current{background:var(--blue);color:white}
-.studio :global(video){width:100%;border-radius:16px;background:#0b253d;max-height:360px}
-.studio :global(.stage-view){padding:22px;border-radius:20px;background:#102c49;color:white;text-align:center;min-height:220px;display:grid;place-content:center;margin-bottom:15px}
-.studio :global(.row){margin-block:10px}
+  .studio h3 {
+    margin-top: 14px;
+  }
+  .studio input,
+  .studio select {
+    margin-block: 14px;
+  }
+  .studio nav .current {
+    background: var(--blue);
+    color: white;
+  }
+  .studio :global(video) {
+    width: 100%;
+    border-radius: 16px;
+    background: #0b253d;
+    max-height: 360px;
+  }
+  .studio :global(.stage-view) {
+    padding: 22px;
+    border-radius: 20px;
+    background: #102c49;
+    color: white;
+    text-align: center;
+    min-height: 220px;
+    display: grid;
+    place-content: center;
+    margin-bottom: 15px;
+  }
+  .studio :global(.row) {
+    margin-block: 10px;
+  }
 </style>

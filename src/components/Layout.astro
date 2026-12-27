@@ -1,46 +1,234 @@
 ---
-import '../styles/site.css'
-import {main,tr,entries,map,address,phones} from '../data/site'
-import {Menu,Search,Phone,CalendarDays,House,MapPin,Grid2x2,X,ArrowLeft} from '@lucide/astro'
-const {en=false,path='',title,desc,lab=false}=Astro.props
-const t=tr(en), u=(s='')=>(en?'/en/':'/')+s
-const nav=['services','doctors','tools','visit','about','contact']
-const links=[...entries,...(import.meta.env.DEV&&!en?[{path:'studio',name:'مساحة التجربة'}]:[])]
-const url=new URL(Astro.url.pathname,Astro.site)
+import '../styles/site.css';
+import { main, tr, entries, map, address, phones } from '../data/site';
+import { Menu, Search, Phone, CalendarDays, House, MapPin, Grid2x2, X, ArrowLeft } from '@lucide/astro';
+const { en = false, path = '', title, desc, lab = false } = Astro.props;
+const t = tr(en),
+  u = (s = '') => (en ? '/en/' : '/') + s;
+const nav = ['services', 'doctors', 'tools', 'visit', 'about', 'contact'];
+const links = [
+  ...entries,
+  ...(import.meta.env.DEV && !en
+    ? [
+        { path: 'studio#drugs/tylenol', name: 'تايلينول · باراسيتامول Tylenol Paracetamol' },
+        { path: 'studio#drugs/advil', name: 'أدفيل · إيبوبروفين Advil Ibuprofen' },
+        { path: 'studio#drugs/claritin', name: 'كلاريتين · لوراتادين Claritin Loratadine' },
+        { path: 'studio#health/knee', name: 'ألم الركبة Knee pain' },
+        { path: 'studio#health/shoulder', name: 'ألم الكتف Shoulder pain' },
+        { path: 'studio#health/diabetes', name: 'السكري Diabetes' },
+        { path: 'studio#health/pressure', name: 'ارتفاع ضغط الدم Hypertension' },
+      ]
+    : []),
+  ...(import.meta.env.DEV && !en ? [{ path: 'studio', name: 'مساحة التجربة' }] : []),
+];
+const url = new URL(Astro.url.pathname, Astro.site);
 ---
+
 <!doctype html>
-<html lang={en?'en':'ar'} dir={en?'ltr':'rtl'}>
-<head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} · {t('مركز عدن التشخيصي|Aden Diagnostic Center')}</title>
-<meta name="description" content={desc||title+' — '+t(main[''])}/><meta name="referrer" content="no-referrer"/>
-<link rel="icon" href="/aden.svg"/><link rel="canonical" href={url}/><meta property="og:title" content={title}/><meta property="og:image" content={new URL('/images/lens1817.webp',Astro.site)}/><meta property="og:url" content={url}/>
-{lab&&<meta name="robots" content="noindex,nofollow"/>}
-</head>
-<body>
-<a href="#main" class="skip">{t('تخطّ إلى المحتوى|Skip to content')}</a>
-<header class="top">
-<div class="wrap bar">
-<a class="logo" href={u()}><img src="/aden.svg" alt="" width="56" height="61"/><span>مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small></span></a>
-<nav id="nav">{nav.map(p=><a class={path.startsWith(p)?'current':''} href={u(p)}>{t(main[p])}</a>)}</nav>
-<div class="row controls">
-<button class="icon" data-search aria-label={t('بحث|Search')}><Search size={22}/></button>
-{!lab&&<a class="icon lang" href={(en?'/':'/en/')+path}>{en?'عربي':'EN'}</a>}
-<a class="btn topcall" href={u('booking')}><CalendarDays size={19}/>{t('اطلب موعدًا|Book a visit')}</a>
-<button class="icon mobile" data-menu aria-label={t('القائمة|Menu')}><Menu/></button>
-</div></div></header>
-<dialog id="menu"><div class="between"><h2>{t('القائمة|Menu')}</h2><button class="icon" data-close aria-label={t('إغلاق|Close')}><X/></button></div>
-{[...nav,'clinics','schedule','examinations','packages','blog','faq','privacy'].map(p=><a class="line" href={u(p)}>{t(main[p])}<ArrowLeft size={17}/></a>)}</dialog>
-<dialog id="search"><div class="between"><h2>{t('البحث في الموقع|Search')}</h2><button class="icon" data-close aria-label={t('إغلاق|Close')}><X/></button></div>
-<input type="search" autofocus aria-label={t('بحث|Search')} placeholder={t('اسم خدمة، طبيب أو أداة صحية|Service, doctor or tool')}/>
-<p role="status"></p>
-{Object.entries(Object.groupBy(links.filter(e=>e.path),e=>e.path.startsWith('doctors/')?'أطباء|Doctors':e.path.startsWith('blog/')?'مقالات|Articles':('group' in e)||e.path.includes('packages')?'خدمات|Services':e.path.startsWith('calculators')?'أدوات صحية|Tools':'دليل المركز|Center guide')).map(([name,items])=><section><h3>{t(name)}</h3>{items.map(e=><a class="line" data-query={[e.name,'desc' in e?e.desc:'',e.path].join(' ')} href={u(e.path)}>{t(e.name)}<ArrowLeft size={17}/></a>)}</section>)}
-<div class="row"><a class="link" href={u('services')}>{t(main.services)}</a><a class="link" href={u('contact')}>{t(main.contact)}</a></div></dialog>
-<main id="main"><slot/></main>
-<footer><div class="wrap foot">
-<div><a class="logo" href={u()}><img src="/aden.svg" width="52" height="56" alt=""/><span>مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small></span></a><p>{t(address)}</p><a href={map} target="_blank">{t('الاتجاهات|Directions')} ↗</a></div>
-{[['services','clinics','examinations','services/radiology','packages'],['doctors','schedule','booking','tools','visit'],['about','blog','faq','privacy','contact']].map(g=><div>{g.map(p=><a href={u(p)}>{t(main[p])}</a>)}</div>)}
-<div>{phones.map(([n,l])=><a dir="ltr" href={l}><Phone size={16}/>{n}</a>)}{import.meta.env.DEV&&<a href="/studio">مختبر التجربة</a>}</div>
-</div></footer>
-{path!=='booking'&&!lab&&<nav class="dock mobile">{([[House,'','الرئيسية|Home'],[Grid2x2,'services','الخدمات|Services'],[CalendarDays,'booking','موعد|Book'],[MapPin,'contact','الموقع|Location']] as const).map(([Icon,p,l])=><a class={p===path?'current':''} href={u(p)}><Icon size={21}/>{t(l)}</a>)}<button data-menu><Menu size={21}/>{t('المزيد|More')}</button></nav>}
-<script src="../site.js"></script>
-</body></html>
+<html lang={en ? 'en' : 'ar'} dir={en ? 'ltr' : 'rtl'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · {t('مركز عدن التشخيصي|Aden Diagnostic Center')}</title>
+    <meta name="description" content={desc || title + ' — ' + t(main[''])} />
+    <meta name="referrer" content="no-referrer" />
+    {!lab && (
+      <link
+        rel="alternate"
+        hreflang={en ? 'ar' : 'en'}
+        href={new URL((en ? '/' : '/en/') + path, Astro.site)}
+      />
+    )}
+    {!path && !lab && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'MedicalClinic',
+          name: t(main['']),
+          url: Astro.site,
+          telephone: phones.map((a) => a[1].slice(4)),
+          address: t(address),
+          hasMap: map,
+        })}
+      />
+    )}
+    <link rel="icon" href="/aden.svg" />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:image" content={new URL('/images/lens1817.webp', Astro.site)} />
+    <meta property="og:url" content={url} />
+    {lab && <meta name="robots" content="noindex,nofollow" />}
+  </head>
+  <body>
+    <a href="#main" class="skip">
+      {t('تخطّ إلى المحتوى|Skip to content')}
+    </a>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="logo" href={u()}>
+          <img src="/aden.svg" alt="" width="56" height="61" />
+          <span>
+            مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small>
+          </span>
+        </a>
+        <nav id="nav">
+          {nav.map((p) => (
+            <a class={path.startsWith(p) ? 'current' : ''} href={u(p)}>
+              {t(main[p])}
+            </a>
+          ))}
+        </nav>
+        <div class="row controls">
+          <button class="icon" data-search aria-label={t('بحث|Search')}>
+            <Search size={22} />
+          </button>
+          {!lab && (
+            <a class="icon lang" href={(en ? '/' : '/en/') + path}>
+              {en ? 'عربي' : 'EN'}
+            </a>
+          )}
+          <a class="btn topcall" href={u('booking')}>
+            <CalendarDays size={19} />
+            {t('اطلب موعدًا|Book a visit')}
+          </a>
+          <button class="icon mobile" data-menu aria-label={t('القائمة|Menu')}>
+            <Menu />
+          </button>
+        </div>
+      </div>
+    </header>
+    <dialog id="menu">
+      <div class="between">
+        <h2>{t('القائمة|Menu')}</h2>
+        <button class="icon" data-close aria-label={t('إغلاق|Close')}>
+          <X />
+        </button>
+      </div>
+      {[...nav, 'clinics', 'schedule', 'examinations', 'packages', 'blog', 'faq', 'privacy'].map((p) => (
+        <a class="line" href={u(p)}>
+          {t(main[p])}
+          <ArrowLeft size={17} />
+        </a>
+      ))}
+    </dialog>
+    <dialog id="search">
+      <div class="between">
+        <h2>{t('البحث في الموقع|Search')}</h2>
+        <button class="icon" data-close aria-label={t('إغلاق|Close')}>
+          <X />
+        </button>
+      </div>
+      <input
+        type="search"
+        autofocus
+        aria-label={t('بحث|Search')}
+        placeholder={t('اسم خدمة، طبيب أو أداة صحية|Service, doctor or tool')}
+      />
+      <p role="status"></p>
+      {Object.entries(
+        Object.groupBy(
+          links.filter((e) => e.path),
+          (e) =>
+            e.path.startsWith('studio#drugs')
+              ? 'أدوية · تجريبي'
+              : e.path.startsWith('studio#health')
+                ? 'أمراض وأعراض · مسودات'
+                : e.path.startsWith('doctors/')
+                  ? 'أطباء|Doctors'
+                  : e.path.startsWith('blog/')
+                    ? 'مقالات|Articles'
+                    : 'group' in e || e.path.includes('packages')
+                      ? 'خدمات|Services'
+                      : e.path.startsWith('calculators')
+                        ? 'أدوات صحية|Tools'
+                        : 'دليل المركز|Center guide',
+        ),
+      ).map(([name, items]) => (
+        <section>
+          <h3>{t(name)}</h3>
+          {items.map((e) => (
+            <a
+              class="line"
+              data-query={[e.name, 'desc' in e ? e.desc : '', e.path].join(' ')}
+              href={u(e.path)}
+            >
+              {t(e.name)}
+              <ArrowLeft size={17} />
+            </a>
+          ))}
+        </section>
+      ))}
+      <div class="row">
+        <a class="link" href={u('services')}>
+          {t(main.services)}
+        </a>
+        <a class="link" href={u('contact')}>
+          {t(main.contact)}
+        </a>
+      </div>
+    </dialog>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <div>
+          <a class="logo" href={u()}>
+            <img src="/aden.svg" width="52" height="56" alt="" />
+            <span>
+              مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small>
+            </span>
+          </a>
+          <p>{t(address)}</p>
+          <a href={map} target="_blank" rel="noreferrer">
+            {t('الاتجاهات|Directions')} ↗
+          </a>
+        </div>
+        {[
+          ['services', 'clinics', 'examinations', 'services/radiology', 'packages'],
+          ['doctors', 'schedule', 'booking', 'tools', 'visit'],
+          ['about', 'blog', 'faq', 'privacy', 'contact'],
+        ].map((g) => (
+          <div>
+            {g.map((p) => (
+              <a href={u(p)}>{t(main[p])}</a>
+            ))}
+          </div>
+        ))}
+        <div>
+          {phones.map(([n, l]) => (
+            <a dir="ltr" href={l}>
+              <Phone size={16} />
+              {n}
+            </a>
+          ))}
+          {import.meta.env.DEV && <a href="/studio">مختبر التجربة</a>}
+        </div>
+      </div>
+    </footer>
+    {path !== 'booking' && !lab && (
+      <nav class="dock mobile">
+        {(
+          [
+            [House, '', 'الرئيسية|Home'],
+            [Grid2x2, 'services', 'الخدمات|Services'],
+            [CalendarDays, 'booking', 'موعد|Book'],
+            [MapPin, 'contact', 'الموقع|Location'],
+          ] as const
+        ).map(([Icon, p, l]) => (
+          <a class={p === path ? 'current' : ''} href={u(p)}>
+            <Icon size={21} />
+            {t(l)}
+          </a>
+        ))}
+        <button data-menu>
+          <Menu size={21} />
+          {t('المزيد|More')}
+        </button>
+      </nav>
+    )}
+    <script src="../site.js"></script>
+  </body>
+</html>

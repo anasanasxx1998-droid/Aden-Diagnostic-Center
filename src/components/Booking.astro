@@ -1,40 +1,104 @@
 ---
-import {doctors,services,packages,days,shifts,phone,tel,tr,main} from '../data/site'
-import {Phone,MapPin} from '@lucide/astro'
-const {en,u}=Astro.props,t=tr(en)
+import { doctors, services, packages, days, shifts, phone, tel, tr, main } from '../data/site';
+import { Phone, MapPin } from '@lucide/astro';
+const { en, u } = Astro.props,
+  t = tr(en);
 ---
+
 <div class="split">
-<section class="panel">
-<h2>{t('خطّط لموعدك|Plan your appointment')}</h2>
-<label>{t('الخدمة أو الطبيب|Service or doctor')}
-<select id="selection"><option value="">{t('استفسار عام|General enquiry')}</option>
-{([[services,main.services],[doctors,main.doctors],[packages,main.packages]] as const).map(([list,name])=><optgroup label={t(name)}>{list.map((i:{id:string|number,name:string})=><option value={i.id}>{t(i.name)}</option>)}</optgroup>)}
-</select></label>
-<label>{t('الفترة المفضلة · حسب التوفر|Preferred time · subject to availability')}
-<select id="when"><option value="">{t('أحدّد الوقت عند الاتصال|Decide during the call')}</option>
-{days.map((s,i)=><option data-owner="general" value={'d'+i}>{t(s)}</option>)}
-{doctors.map(d=>d.slots.map((s:{d:number,p:number,time:string})=><option hidden data-owner={d.id} value={d.id+s.d+s.p}>{t(days[s.d])} {s.time} {t(shifts[s.p])}</option>))}
-</select></label>
-<p>{t('الوقت تفضيلي. راجع اختيارك ثم اذكره لموظف الحجز هاتفياً. لا تُرسل معلوماتك عبر الموقع.|This is a preference. Review and mention your choice by phone. Nothing is submitted online.')}</p>
-<a class="link" href={u('schedule')}>{t(main.schedule)} ←</a>
-</section>
-<aside class="note stick"><h2>{t('ملخص الزيارة|Visit summary')}</h2><p id="summary" role="status"></p>
-<a class="btn" href={tel}><Phone size={20}/>{t('اتصل للحجز|Call to book')} <bdi>{phone}</bdi></a>
-<p>{t('لم يُحجز موعد بعد. يؤكّد الموظف الموعد أثناء المكالمة. للتعديل أو الإلغاء اتصل بالرقم نفسه.|No appointment has been made. Staff confirm by phone. Use the same number to change or cancel.')}</p>
-<a href={u('visit')} class="link"><MapPin size={20}/>{t('دليل الوصول والمشاركة|Directions and sharing')}</a>
-{import.meta.env.DEV&&<p><a class="link" id="demo-book" href="/studio#book">تجربة الطلب الإلكتروني دون إرسال</a></p>}
-</aside></div>
+  <section class="panel">
+    <h2>{t('خطّط لموعدك|Plan your appointment')}</h2>
+    <label>
+      {t('الخدمة أو الطبيب|Service or doctor')}
+      <select id="selection">
+        <option value="">{t('استفسار عام|General enquiry')}</option>
+        {(
+          [
+            [services, main.services],
+            [doctors, main.doctors],
+            [packages, main.packages],
+          ] as const
+        ).map(([list, name]) => (
+          <optgroup label={t(name)}>
+            {list.map((i: { id: string | number; name: string }) => (
+              <option value={i.id}>{t(i.name)}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+    <label>
+      {t('الفترة المفضلة · حسب التوفر|Preferred time · subject to availability')}
+      <select id="when">
+        <option value="">{t('أحدّد الوقت عند الاتصال|Decide during the call')}</option>
+        {days.map((s, i) => (
+          <option data-owner="general" value={'d' + i}>
+            {t(s)}
+          </option>
+        ))}
+        {doctors.map((d) =>
+          d.slots.map((s: { d: number; p: number; time: string }) => (
+            <option hidden data-owner={d.id} value={String(d.id) + s.d + s.p}>
+              {t(days[s.d])} {s.time} {t(shifts[s.p])}
+            </option>
+          )),
+        )}
+      </select>
+    </label>
+    <p>
+      {t(
+        'الوقت تفضيلي. راجع اختيارك ثم اذكره لموظف الحجز هاتفياً. لا تُرسل معلوماتك عبر الموقع.|This is a preference. Review and mention your choice by phone. Nothing is submitted online.',
+      )}
+    </p>
+    <a class="link" href={u('schedule')}>
+      {t(main.schedule)} ←
+    </a>
+  </section>
+  <aside class="note stick">
+    <h2>{t('ملخص الزيارة|Visit summary')}</h2>
+    <p id="summary" role="status"></p>
+    <a class="btn" href={tel}>
+      <Phone size={20} />
+      {t('اتصل للحجز|Call to book')} <bdi>{phone}</bdi>
+    </a>
+    <p>
+      {t(
+        'لم يُحجز موعد بعد. يؤكّد الموظف الموعد أثناء المكالمة. للتعديل أو الإلغاء اتصل بالرقم نفسه.|No appointment has been made. Staff confirm by phone. Use the same number to change or cancel.',
+      )}
+    </p>
+    <a href={u('visit')} class="link">
+      <MapPin size={20} />
+      {t('دليل الوصول والمشاركة|Directions and sharing')}
+    </a>
+    {import.meta.env.DEV && (
+      <p>
+        <a class="link" id="demo-book" href="/studio#book">
+          تجربة الطلب الإلكتروني دون إرسال
+        </a>
+      </p>
+    )}
+  </aside>
+</div>
 <script>
- const s=document.querySelector<HTMLSelectElement>('#selection')!, w=document.querySelector<HTMLSelectElement>('#when')!
- function refresh(){
-  const doctor=Array.from(w.options).some(o=>o.dataset.owner===s.value)
-  for(const o of Array.from(w.options))o.hidden=!!o.value&&o.dataset.owner!==(doctor?s.value:'general')
-  if(w.selectedOptions[0]?.hidden)w.selectedIndex=0
-  document.querySelector('#summary')!.textContent=s.selectedOptions[0].textContent+' · '+w.selectedOptions[0].textContent
-  const demo=document.querySelector<HTMLAnchorElement>('#demo-book')
-  if(import.meta.env.DEV&&demo)demo.href='/studio#book/'+s.value+'/'+w.value
- }
- const v=location.hash.slice(1)
- if(v&&Array.from(s.options).some(o=>o.value===v))s.value=v
- refresh();s.onchange=refresh;w.onchange=refresh
+  const s = document.querySelector<HTMLSelectElement>('#selection')!,
+    w = document.querySelector<HTMLSelectElement>('#when')!;
+  function refresh() {
+    const doctor = Array.from(w.options).some((o) => o.dataset.owner === s.value);
+    for (const o of Array.from(w.options))
+      o.hidden = !!o.value && o.dataset.owner !== (doctor ? s.value : 'general');
+    if (w.selectedOptions[0]?.hidden) w.selectedIndex = 0;
+    const lang = document.querySelector<HTMLAnchorElement>('.lang');
+    if (lang) lang.hash = [s.value, w.value].join('/');
+    history.replaceState({ booking: [s.value, w.value] }, '');
+    document.querySelector('#summary')!.textContent =
+      s.selectedOptions[0].textContent + ' · ' + w.selectedOptions[0].textContent;
+    const demo = document.querySelector<HTMLAnchorElement>('#demo-book');
+    if (import.meta.env.DEV && demo) demo.href = '/studio#book/' + s.value + '/' + w.value;
+  }
+  const [v, when] = history.state?.booking || location.hash.slice(1).split('/');
+  if (v && Array.from(s.options).some((o) => o.value === v)) s.value = v;
+  if (when && Array.from(w.options).some((o) => o.value === when)) w.value = when;
+  refresh();
+  s.onchange = refresh;
+  w.onchange = refresh;
 </script>

@@ -1,65 +1,370 @@
 ---
-import {areas,calcs} from '../data/tools'
-import {tr,main} from '../data/site'
-import {ArrowLeft,Scan,Calculator,RotateCcw,ZoomIn,ZoomOut} from '@lucide/astro'
-import CalculatorView from './Calculator.astro'
-const {en,p,u}=Astro.props,t=tr(en),calc=calcs.find(c=>c.path===p)
+import { areas, calcs } from '../data/tools';
+import { tr, main } from '../data/site';
+import { ArrowLeft, Scan, Calculator, RotateCcw, ZoomIn, ZoomOut } from '@lucide/astro';
+import CalculatorView from './Calculator.astro';
+const { en, p, u } = Astro.props,
+  t = tr(en),
+  calc = calcs.find((c) => c.path === p);
 ---
-{p==='tools'&&<div data-filter>
-<h1>{t('بماذا نقدر نساعدك اليوم؟|How can we help you today?')}</h1>
-<input class="spaced" type="search" aria-label={t('بحث الأدوات|Search tools')} placeholder={t('مثلاً ألم الركبة، كتلة الجسم أو الطاقة|Try knee pain, BMI or calories')}/>
-<p class="empty" hidden>{t('ما وجدنا نتيجة بهذا الاسم|No matching results')} <button class="link" data-reset>{t('مسح|Reset')}</button></p>
-<div class="pair">
-<a class="map-tease note" href={u('body-map')} data-item={areas.map(a=>a.name).join(' ')+' ألم جسم اعراض pain body'}><Scan/><h2>{t(main['body-map'])}</h2><p>{t('اختر موضعًا على الرسم الأمامي أو الخلفي|Select an area on the front or back view')}</p><span class="link">{t('افتح الخريطة|Open map')} <ArrowLeft/></span></a>
-<section>{calcs.map(c=><a class="line" data-item={[c.id,c.name,c.desc,c.source].join(' ')} href={u(c.path)}><Calculator size={18}/>{t(c.name)}<ArrowLeft size={18}/></a>)}
-{import.meta.env.DEV&&!en&&[['drugs','دليل الأدوية · تجريبي','باراسيتامول بنادول باراسيتامول لوراتادين loratadine panadol paracetamol'],['health','الأمراض والأعراض · مسودة','ألم الركبة الكتف السكري ضغط الدم']].map(([k,s,keys])=><a class="line" data-item={s+keys} href={'/studio#'+k}>{s}<ArrowLeft/></a>)}</section></div></div>}
-{p==='body-map'&&<>
-<div class="between spaced"><h1>{t('أين تشعر بالألم؟|Where does it hurt?')}</h1><a class="link" href={u('tools')}>{t(main.tools)} <ArrowLeft/></a></div>
-<div class="explorer" data-explorer>
-<section class="stage">
-<div class="row center">
-<button class="chip" id="front">{t('أمام|Front')}</button><button class="chip" id="back">{t('خلف|Back')}</button>
-<button class="icon" id="resetView" aria-label={t('إعادة الضبط|Reset')}><RotateCcw size={20}/></button>
-</div>
-<div class="viewport"><div class="human">
-{areas.map(a=><button class="point" data-key={a.key} data-id={a.id} data-x={a.x} data-y={a.y} data-clinic={a.clinic} aria-label={t(a.name)} title={t(a.name)}></button>)}
-</div></div>
-<div class="row center"><button class="icon" id="zoomOut" aria-label={t('تصغير|Zoom out')}><ZoomOut/></button><output id="level"></output><button class="icon" id="zoomIn" aria-label={t('تكبير|Zoom in')}><ZoomIn/></button></div>
-</section>
-<section class="panel info">
-<p>{t('المس نقطة على الجسم أو ابحث باسم المنطقة. اليمين واليسار من منظور الشخص في الرسم.|Tap a point or search. Left and right refer to the person shown.')}</p>
-<input type="search" id="area-search" placeholder={t('ابحث عن منطقة|Find an area')} aria-label={t('المنطقة|Region')}/>
-<select id="area" aria-label={t('تحديد المنطقة|Select region')}><option value="">{t('الجسم كاملًا|Whole body')}</option>{areas.map(a=><option value={a.key} data-name={a.name}>{t(a.name)}</option>)}</select>
-<p id="no-area" hidden>{t('ما وجدنا نتيجة. جرّب اسمًا آخر.|No results. Try another name.')}</p>
-<div class="note">
-<span class="eyebrow" id="view"></span><h2 id="region" aria-live="polite"></h2>
-<p id="guide"></p>
-<p class="warn">{t('إذا كان الألم شديدًا ومفاجئًا أو ترافق مع ضيق نفس أو إغماء، اطلب المساعدة الطارئة فورًا. الخريطة لا تستبعد الخطر ولا تشخّص الحالة.|Seek emergency help now for sudden severe pain, breathlessness or fainting. The map cannot diagnose or exclude danger.')}</p>
-{import.meta.env.DEV&&!en&&<a class="link" id="related" href="/studio#health">موضوع مرتبط · للمراجعة فقط</a>}
-</div>
-<a class="link" id="team" href={u('doctors')} data-base={u('doctors')}>{t(main.doctors)}</a>
-</section>
-</div></>}
-{p==='calculators'&&<section data-filter>
-<input class="spaced" type="search" placeholder={t('ماذا تريد أن تحسب؟|What do you want to calculate?')} aria-label={t('بحث الحاسبات|Search calculators')}/>
-<p class="empty" hidden>{t('ما وجدنا نتيجة|No matches')} <button class="link" data-reset>{t('مسح|Reset')}</button></p>
-<div class="grid">{calcs.map((c,i)=><a href={u(c.path)} data-item={[c.name,c.desc,c.id,c.source].join(' ')} class="card"><span class="eyebrow"><Calculator/>{t(i<4?'الجسم والطاقة|Body & energy':i===4?'الماء والترطيب|Hydration':'الدورة والحمل|Cycle & pregnancy')}</span><h3>{t(c.desc)}</h3><p>{t(i>=5?'تاريخ آخر دورة وطولها|Last period and cycle length':i===4?'فئة الاحتياج للبالغين|Adult reference group':i===3?'الطول ومحيط الخصر|Height and waist':'الطول والوزن|Height and weight')}</p><span class="link">{t(c.name)} <ArrowLeft/></span></a>)}</div>
-</section>}
-{calc&&<CalculatorView {calc} {en} {u}/>}
+
+{p === 'tools' && (
+  <div data-filter>
+    <h1>{t('بماذا نقدر نساعدك اليوم؟|How can we help you today?')}</h1>
+    <input
+      class="spaced"
+      type="search"
+      aria-label={t('بحث الأدوات|Search tools')}
+      placeholder={t('مثلاً ألم الركبة، كتلة الجسم أو الطاقة|Try knee pain, BMI or calories')}
+    />
+    <p class="empty" hidden>
+      {t('ما وجدنا نتيجة بهذا الاسم|No matching results')}{' '}
+      <button class="link" data-reset>
+        {t('مسح|Reset')}
+      </button>
+    </p>
+    <div class="pair">
+      <a
+        class="map-tease note"
+        href={u('body-map')}
+        data-item={areas.map((a) => a.name).join(' ') + ' ألم جسم اعراض pain body'}
+      >
+        <Scan />
+        <h2>{t(main['body-map'])}</h2>
+        <p>{t('اختر موضعًا على الرسم الأمامي أو الخلفي|Select an area on the front or back view')}</p>
+        <span class="link">
+          {t('افتح الخريطة|Open map')} <ArrowLeft />
+        </span>
+      </a>
+      <section>
+        {calcs.map((c) => (
+          <a class="line" data-item={[c.id, c.name, c.desc, c.source].join(' ')} href={u(c.path)}>
+            <Calculator size={18} />
+            {t(c.name)}
+            <ArrowLeft size={18} />
+          </a>
+        ))}
+        {import.meta.env.DEV &&
+          !en &&
+          [
+            [
+              'drugs',
+              'دليل الأدوية · تجريبي',
+              'باراسيتامول تايلينول إيبوبروفين لوراتادين loratadine tylenol advil ibuprofen paracetamol',
+            ],
+            ['health', 'الأمراض والأعراض · مسودة', 'ألم الركبة الكتف السكري ضغط الدم'],
+          ].map(([k, s, keys]) => (
+            <a class="line" data-item={s + keys} href={'/studio#' + k}>
+              {s}
+              <ArrowLeft />
+            </a>
+          ))}
+      </section>
+    </div>
+  </div>
+)}
+{p === 'body-map' && (
+  <>
+    <div class="between spaced">
+      <h1>{t('أين تشعر بالألم؟|Where does it hurt?')}</h1>
+      <a class="link" href={u('tools')}>
+        {t(main.tools)} <ArrowLeft />
+      </a>
+    </div>
+    <div class="explorer" data-explorer>
+      <section class="stage">
+        <div class="row center">
+          <button class="chip" id="front">
+            {t('أمام|Front')}
+          </button>
+          <button class="chip" id="back">
+            {t('خلف|Back')}
+          </button>
+          <button class="icon" id="resetView" aria-label={t('إعادة الضبط|Reset')}>
+            <RotateCcw size={20} />
+          </button>
+        </div>
+        <div class="viewport">
+          <div class="human">
+            {areas.map((a) => (
+              <button
+                class="point"
+                data-key={a.key}
+                data-id={a.id}
+                data-x={a.x}
+                data-y={a.y}
+                data-clinic={a.clinic}
+                aria-label={t(a.name)}
+                title={t(a.name)}
+              ></button>
+            ))}
+          </div>
+        </div>
+        <div class="row center">
+          <button class="icon" id="zoomOut" aria-label={t('تصغير|Zoom out')}>
+            <ZoomOut />
+          </button>
+          <output id="level"></output>
+          <button class="icon" id="zoomIn" aria-label={t('تكبير|Zoom in')}>
+            <ZoomIn />
+          </button>
+        </div>
+      </section>
+      <section class="panel info">
+        <button class="handle" type="button" aria-expanded="false" aria-controls="info-panel">
+          <span id="pin-name"></span> <span id="drag-label"></span>
+        </button>
+        <div id="info-panel">
+          <p>
+            {t(
+              'المس نقطة على الجسم أو ابحث باسم المنطقة. اليمين واليسار من منظور الشخص في الرسم.|Tap a point or search. Left and right refer to the person shown.',
+            )}
+          </p>
+          <input
+            type="search"
+            id="area-search"
+            placeholder={t('ابحث عن منطقة|Find an area')}
+            aria-label={t('المنطقة|Region')}
+          />
+          <select id="area" aria-label={t('تحديد المنطقة|Select region')}>
+            <option value="">{t('الجسم كاملًا|Whole body')}</option>
+            {areas.map((a) => (
+              <option value={a.key} data-name={a.name}>
+                {t(a.name)}
+              </option>
+            ))}
+          </select>
+          <p id="no-area" hidden>
+            {t('ما وجدنا نتيجة. جرّب اسمًا آخر.|No results. Try another name.')}
+          </p>
+          <div class="note">
+            <span class="eyebrow" id="view"></span>
+            <h2 id="region" aria-live="polite"></h2>
+            <p id="guide"></p>
+            <p class="warn">
+              {t(
+                'إذا كان الألم شديدًا ومفاجئًا أو ترافق مع ضيق نفس أو إغماء، اطلب المساعدة الطارئة فورًا. الخريطة لا تستبعد الخطر ولا تشخّص الحالة.|Seek emergency help now for sudden severe pain, breathlessness or fainting. The map cannot diagnose or exclude danger.',
+              )}
+            </p>
+            {import.meta.env.DEV && !en && (
+              <a class="link" id="related" href="/studio#health">
+                موضوع مرتبط · للمراجعة فقط
+              </a>
+            )}
+          </div>
+          <a class="link" id="team" href={u('doctors')} data-base={u('doctors')}>
+            {t(main.doctors)}
+          </a>
+        </div>
+      </section>
+    </div>
+  </>
+)}
+{p === 'calculators' && (
+  <section data-filter>
+    <input
+      class="spaced"
+      type="search"
+      placeholder={t('ماذا تريد أن تحسب؟|What do you want to calculate?')}
+      aria-label={t('بحث الحاسبات|Search calculators')}
+    />
+    <p class="empty" hidden>
+      {t('ما وجدنا نتيجة|No matches')}{' '}
+      <button class="link" data-reset>
+        {t('مسح|Reset')}
+      </button>
+    </p>
+    <div class="grid">
+      {calcs.map((c, i) => (
+        <a href={u(c.path)} data-item={[c.name, c.desc, c.id, c.source].join(' ')} class="card">
+          <span class="eyebrow">
+            <Calculator />
+            {t(
+              i < 4
+                ? 'الجسم والطاقة|Body & energy'
+                : i === 4
+                  ? 'الماء والترطيب|Hydration'
+                  : 'الدورة والحمل|Cycle & pregnancy',
+            )}
+          </span>
+          <h2 class="item-title">{t(c.desc)}</h2>
+          <p>
+            {t(
+              i >= 5
+                ? 'تاريخ آخر دورة وطولها|Last period and cycle length'
+                : i === 4
+                  ? 'فئة الاحتياج للبالغين|Adult reference group'
+                  : i === 3
+                    ? 'الطول ومحيط الخصر|Height and waist'
+                    : 'الطول والوزن|Height and weight',
+            )}
+          </p>
+          <span class="link">
+            {t(c.name)} <ArrowLeft />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+{calc && <CalculatorView {calc} {en} {u} />}
 <script src="../explorer.js"></script>
 <style>
-.map-tease{background:linear-gradient(120deg,#d7efff,#effaff);position:relative;overflow:hidden;min-height:360px;padding-inline-end:43%}
-.map-tease:after{position:absolute;content:'';inset-inline-end:0;bottom:0;height:96%;aspect-ratio:1/2;background:url('/images/body.webp') left center/200% 100%;pointer-events:none}
-.explorer{display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:start}
-.stage{position:sticky;top:90px;border-radius:25px;padding:14px;background:radial-gradient(ellipse,#fff 8%,#daefff);border:1px solid #cee7f7}
-.center{justify-content:center;gap:6px}
-.viewport{display:grid;place-items:center;overflow:hidden}
-.human{position:relative;height:clamp(390px,57vh,610px);aspect-ratio:1/2;background:url('/images/body.webp') left center/200% 100%;transition:transform .28s}
-.human.rear{background-position:right}
-.point{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%}
-.point:before{content:'';width:10px;height:10px;background:#0073aa;border-radius:50%;border:2px solid white;box-shadow:0 0 0 4px #1470a632}
-.point:hover:before,.point[aria-pressed=true]:before{background:var(--red);box-shadow:0 0 0 7px #c9344250,0 0 0 13px #c9344222}
-.point[aria-pressed=true]{z-index:2}
-.info select{margin:10px 0 20px}.info p{font-size:1rem}.info .link{margin-top:8px}
-@media(max-width:820px){.explorer{grid-template-columns:1fr;gap:12px}.stage{position:static;padding:7px}.human{height:clamp(380px,48dvh,530px)}.info{padding:14px}.info .note{padding:14px}.info>p:first-child{margin-block:0 10px}.map-tease{min-height:275px}}
+  .map-tease {
+    background: linear-gradient(120deg, #d7efff, #effaff);
+    position: relative;
+    overflow: hidden;
+    min-height: 360px;
+    padding-inline-end: 43%;
+  }
+  .map-tease:after {
+    position: absolute;
+    content: '';
+    inset-inline-end: 0;
+    bottom: 0;
+    height: 96%;
+    aspect-ratio: 1/2;
+    background: url('/images/body.webp') left center/200% 100%;
+    pointer-events: none;
+  }
+  .explorer {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 25px;
+    align-items: start;
+  }
+  .stage {
+    position: sticky;
+    top: 90px;
+    border-radius: 25px;
+    padding: 14px;
+    background: radial-gradient(ellipse, #fff 8%, #daefff);
+    border: 1px solid #cee7f7;
+  }
+  .center {
+    justify-content: center;
+    gap: 6px;
+  }
+  .viewport {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .human {
+    position: relative;
+    height: clamp(390px, 57vh, 610px);
+    aspect-ratio: 1/2;
+    background: url('/images/body.webp') left center/200% 100%;
+    transition: transform 0.28s;
+  }
+  .human.rear {
+    background-position: right;
+  }
+  .point {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+  .point:before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #0073aa;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 4px #1470a632;
+  }
+  .point:hover:before,
+  .point[aria-pressed='true']:before {
+    background: var(--red);
+    box-shadow:
+      0 0 0 7px #c9344250,
+      0 0 0 13px #c9344222;
+  }
+  .point[aria-pressed='true'] {
+    z-index: 2;
+  }
+  .info select {
+    margin: 10px 0 20px;
+  }
+  .info p {
+    font-size: 1rem;
+  }
+  .info .link {
+    margin-top: 8px;
+  }
+  @media (max-width: 820px) {
+    .explorer {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .stage {
+      position: static;
+      padding: 7px;
+    }
+    .human {
+      height: clamp(380px, 48dvh, 530px);
+    }
+    .info {
+      padding: 14px;
+    }
+    .info .note {
+      padding: 14px;
+    }
+    .info p:first-child {
+      margin-block: 0 10px;
+    }
+    .map-tease {
+      min-height: 275px;
+    }
+  }
+  .handle {
+    display: none;
+  }
+  @media (max-width: 820px) {
+    .explorer {
+      position: relative;
+      align-items: start;
+      gap: 0;
+    }
+    .info {
+      position: relative;
+      z-index: 3;
+      margin-top: -3px;
+      box-shadow: 0 -5px 24px #0c365815;
+    }
+    .info.raised {
+      margin-top: -230px;
+    }
+    .info.raised #info-panel {
+      max-height: 42dvh;
+      overflow: auto;
+    }
+    .handle {
+      touch-action: none;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      position: relative;
+      min-height: 48px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+    .handle:before {
+      content: '';
+      position: absolute;
+      height: 4px;
+      border-radius: 9px;
+      top: -5px;
+      left: 44%;
+      width: 12%;
+      background: #b3c9dc;
+    }
+  }
 </style>

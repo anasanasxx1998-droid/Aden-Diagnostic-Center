@@ -1,49 +1,181 @@
 ---
-import {tr} from '../data/site'
-import {Calculator,Share2,RotateCcw} from '@lucide/astro'
-const {calc,en,u}=Astro.props,t=tr(en),id=calc.id
-const dates=['due','ovulation'].includes(id),fat=id==='fat',energy=['energy','bmr'].includes(id),measure=!dates&&id!=='water'
-const methods={
- bmi:'الوزن بالكيلوغرام ÷ مربع الطول بالمتر. أداة فرز لا تقيس الدهون مباشرة، وقد تقل دقتها لدى الرياضيين.|Weight in kilograms divided by height in metres squared. A screening tool, less useful in muscular builds.',
- bmr:'تقدّر معادلة ميفلين الطاقة في الراحة بالكيلو سعرة. تُستخدم هنا كتقريب للأيض الأساسي. تجمع 10 × الوزن بالكيلوغرام و6.25 × الطول بالسم وتطرح 5 × العمر، ثم تضيف 5 للذكر أو تطرح 161 للأنثى.|Mifflin estimates resting energy as a proxy for basal metabolism. 10 × kg + 6.25 × cm − 5 × age, plus 5 for men or minus 161 for women.',
- energy:'نضرب طاقة الراحة المقدرة بمعادلة ميفلين في معامل نشاط تقريبي. تختلف الحاجة الفعلية حسب يومك وحالتك الصحية.|Mifflin resting energy multiplied by a rough activity factor. Actual needs vary with health and daily routine.',
- fat:'معادلة الكتلة الدهنية النسبية للبالغين. اطرح 20 × الطول ÷ محيط الخصر من 64 للذكور أو 76 للإناث بنفس الوحدة. تتأثر بدقة القياس وبنية الجسم.|Relative fat mass in adults. Subtract 20 × height / waist from 64 for males or 76 for females using the same units. Measurement and body build affect accuracy.',
- water:'مستويات المدخول الكافي للبالغين الأصحاء من الأكاديميات الوطنية الأمريكية. تتغير الحاجة مع الحر والنشاط. الماء من الطعام يدخل في الإجمالي.|US National Academies adequate intake for healthy adults. Heat and activity change needs. Food moisture counts toward the total.',
- due:'أول يوم من آخر دورة + 280 يومًا مع تعديل الفرق عن دورة 28 يومًا. هذا تقدير يتطلب تأكيدًا لدى المختص ولا يعتمد عليه مع عدم انتظام الدورة.|First day of last period + 280 days adjusted for cycle length relative to 28 days. Confirm with a clinician. Unreliable with irregular cycles.',
- ovulation:'نقدّر الإباضة قبل الدورة التالية بنحو 10 إلى 16 يومًا. قد تقع الخصوبة خارج هذا النطاق. لا تؤكد الإباضة ولا تصلح لمنع الحمل أو للدورات غير المنتظمة.|Estimated ovulation 10–16 days before the next period. Fertility can extend outside this window. Not confirmation, contraception or suitable for irregular cycles.'
-}
+import { tr } from '../data/site';
+import { Calculator, Share2, RotateCcw } from '@lucide/astro';
+const { calc, en, u } = Astro.props,
+  t = tr(en),
+  id = calc.id;
+const dates = ['due', 'ovulation'].includes(id),
+  fat = id === 'fat',
+  energy = ['energy', 'bmr'].includes(id),
+  measure = !dates && id !== 'water';
+const methods = {
+  bmi: 'الوزن بالكيلوغرام ÷ مربع الطول بالمتر. أداة فرز لا تقيس الدهون مباشرة، وقد تقل دقتها لدى الرياضيين.|Weight in kilograms divided by height in metres squared. A screening tool, less useful in muscular builds.',
+  bmr: 'تقدّر معادلة ميفلين الطاقة في الراحة بالكيلو سعرة. تُستخدم هنا كتقريب للأيض الأساسي. تجمع 10 × الوزن بالكيلوغرام و6.25 × الطول بالسم وتطرح 5 × العمر، ثم تضيف 5 للذكر أو تطرح 161 للأنثى.|Mifflin estimates resting energy as a proxy for basal metabolism. 10 × kg + 6.25 × cm − 5 × age, plus 5 for men or minus 161 for women.',
+  energy:
+    'نضرب طاقة الراحة المقدرة بمعادلة ميفلين في معامل نشاط تقريبي. تختلف الحاجة الفعلية حسب يومك وحالتك الصحية.|Mifflin resting energy multiplied by a rough activity factor. Actual needs vary with health and daily routine.',
+  fat: 'معادلة الكتلة الدهنية النسبية للبالغين. اطرح 20 × الطول ÷ محيط الخصر من 64 للذكور أو 76 للإناث بنفس الوحدة. تتأثر بدقة القياس وبنية الجسم.|Relative fat mass in adults. Subtract 20 × height / waist from 64 for males or 76 for females using the same units. Measurement and body build affect accuracy.',
+  water:
+    'مستويات المدخول الكافي للبالغين الأصحاء من الأكاديميات الوطنية الأمريكية. تتغير الحاجة مع الحر والنشاط. الماء من الطعام يدخل في الإجمالي.|US National Academies adequate intake for healthy adults. Heat and activity change needs. Food moisture counts toward the total.',
+  due: 'أول يوم من آخر دورة + 280 يومًا مع تعديل الفرق عن دورة 28 يومًا. هذا تقدير يتطلب تأكيدًا لدى المختص ولا يعتمد عليه مع عدم انتظام الدورة.|First day of last period + 280 days adjusted for cycle length relative to 28 days. Confirm with a clinician. Unreliable with irregular cycles.',
+  ovulation:
+    'نقدّر الإباضة قبل الدورة التالية بنحو 10 إلى 16 يومًا. قد تقع الخصوبة خارج هذا النطاق. لا تؤكد الإباضة ولا تصلح لمنع الحمل أو للدورات غير المنتظمة.|Estimated ovulation 10–16 days before the next period. Fertility can extend outside this window. Not confirmation, contraception or suitable for irregular cycles.',
+};
 ---
+
 <div class="split" data-calc={id}>
-<form class="panel" autocomplete="off" novalidate>
-<h2>{t(calc.desc)}</h2>
-{!dates&&<label>{t('الفئة المناسبة|Eligibility')}<select name="eligible">
-<option value="">{t('اختر الفئة|Choose a group')}</option><option value="yes">{t('بالغ من 20 إلى 78 سنة، دون حمل أو رضاعة أو تقييد طبي للسوائل|Adult 20–78, not pregnant or nursing, no fluid restriction')}</option><option value="no">{t('غير ذلك|Other')}</option>
-</select></label>}
-{!dates&&id!=='bmi'&&<label>{t('الجنس المستخدم في المرجع|Reference sex')}<select name="sex"><option value="">{t('اختر|Select')}</option><option value="m">{t('ذكر|Male')}</option><option value="f">{t('أنثى|Female')}</option></select></label>}
-{energy&&<label>{t('العمر بالسنوات|Age in years')}<input name="age" inputmode="numeric"/></label>}
-{measure&&<>
-<label>{t('وحدات القياس|Units')}<select name="unit"><option value="metric">{t('سم و كغ|cm and kg')}</option><option value="us">{t('بوصة ورطل|inches and pounds')}</option></select></label>
-<div class="pair"><label>{t('الطول|Height')} <span data-height></span><input name="height" inputmode="decimal"/></label>
-<label>{t(fat?'محيط الخصر|Waist':'الوزن|Weight')} <span data-second></span><input name="second" inputmode="decimal"/></label></div>
-</>}
-{fat&&<div class="row"><svg viewBox="0 0 90 100" width="78" role="img" aria-label={t('موضع شريط القياس|Waist tape position')}><path d="M14 4Q32 50 15 94H75Q58 50 76 4" fill="#e0f2ff" stroke="#086b9a" stroke-width="2"/><ellipse cx="45" cy="62" rx="29" ry="7" stroke="#b52132" stroke-width="4" fill="none"/></svg><small>{t('ضع الشريط أفقيًا فوق الحافة العلوية لعظم الحوض، دون ضغط، بعد زفير طبيعي.|Measure horizontally just above the hip bone after a normal exhalation without squeezing.')}</small></div>}
-{id==='energy'&&<label>{t('نشاطك المعتاد|Usual activity')}<select name="factor"><option value="1.2">{t('جلوس معظم اليوم · 1.2|Mostly seated · 1.2')}</option><option value="1.375">{t('مشي خفيف عدة أيام · 1.375|Light walking several days · 1.375')}</option><option value="1.55">{t('رياضة متوسطة معظم الأيام · 1.55|Moderate exercise most days · 1.55')}</option><option value="1.725">{t('عمل بدني شاق يوميًا · 1.725|Daily strenuous work · 1.725')}</option></select></label>}
-{dates&&<>
-<label>{t('أول يوم من آخر دورة|First day of last period')}<input type="date" name="start"/></label>
-<label>{t('طول الدورة المعتاد بالأيام|Usual cycle length in days')}<input name="lengthDays" inputmode="numeric"/></label>
-<label><input name="regular" type="checkbox"/> {t('دورتي منتظمة|My cycles are regular')}</label></>}
-<p class="warn" role="alert" hidden></p>
-<div class="row"><button class="btn" type="submit"><Calculator size={20}/>{t('احسب|Calculate')}</button><button class="link" type="reset"><RotateCcw size={17}/>{t('ابدأ من جديد|Reset')}</button></div>
-</form>
-<div class="note stick result" aria-live="polite" tabindex="-1">
-<span class="eyebrow">{t('نتيجتك التقديرية|Your estimate')}</span>
-<div id="estimate"><p>{t('أدخل بياناتك ثم اضغط «احسب». تُجرى العملية على جهازك فقط.|Enter your details and press Calculate. Your data stays on this device.')}</p></div>
-<div id="calculated" hidden><h3>{t('ماذا تعني النتيجة؟|What does this mean?')}</h3><p id="meaning"></p>
-<button class="chip" id="revise">{t('عدّل البيانات|Edit inputs')}</button>
-{id==='bmr'&&<button class="link" data-energy={u('calculators/energy')}>{t('نقل القيم لمرة واحدة إلى حاسبة السعرات|Use these values once for daily calories')}</button>}</div>
-</div></div>
-<section class="block read"><h2>{t('طريقة الحساب وحدودها|Method and limitations')}</h2><p>{t(methods[id])}</p>
-<div class="row"><a class="link" href={calc.url} target="_blank" rel="noreferrer">{calc.source} ↗</a><button class="chip" data-copy={u(calc.path)}><Share2 size={17}/>{t('نسخ رابط الأداة دون القيم|Copy tool link without inputs')}</button><a class="link" href={u('calculators')}>{t('كل الحاسبات|All calculators')}</a></div>
-{energy&&<a class="link" href={u('energy-guide#daily')}>{t('طاقة الراحة والطاقة اليومية|Resting and daily energy')}</a>}
+  <form class="panel" autocomplete="off" novalidate>
+    <h2>{t(calc.desc)}</h2>
+    {!dates && (
+      <label>
+        {t('الفئة المناسبة|Eligibility')}
+        <select name="eligible">
+          <option value="">{t('اختر الفئة|Choose a group')}</option>
+          <option value="yes">
+            {t(
+              'بالغ من 20 إلى 78 سنة، دون حمل أو رضاعة أو تقييد طبي للسوائل|Adult 20–78, not pregnant or nursing, no fluid restriction',
+            )}
+          </option>
+          <option value="no">{t('غير ذلك|Other')}</option>
+        </select>
+      </label>
+    )}
+    {!dates && id !== 'bmi' && (
+      <label>
+        {t('الجنس المستخدم في المرجع|Reference sex')}
+        <select name="sex">
+          <option value="">{t('اختر|Select')}</option>
+          <option value="m">{t('ذكر|Male')}</option>
+          <option value="f">{t('أنثى|Female')}</option>
+        </select>
+      </label>
+    )}
+    {energy && (
+      <label>
+        {t('العمر بالسنوات|Age in years')}
+        <input name="age" inputmode="numeric" />
+      </label>
+    )}
+    {measure && (
+      <>
+        <label>
+          {t('وحدات القياس|Units')}
+          <select name="unit">
+            <option value="metric">{t('سم و كغ|cm and kg')}</option>
+            <option value="us">{t('بوصة ورطل|inches and pounds')}</option>
+          </select>
+        </label>
+        <div class="pair">
+          <label>
+            {t('الطول|Height')} <span data-height></span>
+            <input name="height" inputmode="decimal" />
+          </label>
+          <label>
+            {t(fat ? 'محيط الخصر|Waist' : 'الوزن|Weight')} <span data-second></span>
+            <input name="second" inputmode="decimal" />
+          </label>
+        </div>
+      </>
+    )}
+    {fat && (
+      <div class="row">
+        <svg
+          viewBox="0 0 90 100"
+          width="78"
+          role="img"
+          aria-label={t('موضع شريط القياس|Waist tape position')}
+        >
+          <path d="M14 4Q32 50 15 94H75Q58 50 76 4" fill="#e0f2ff" stroke="#086b9a" stroke-width="2" />
+          <ellipse cx="45" cy="62" rx="29" ry="7" stroke="#b52132" stroke-width="4" fill="none" />
+        </svg>
+        <small>
+          {t(
+            'ضع الشريط أفقيًا فوق الحافة العلوية لعظم الحوض، دون ضغط، بعد زفير طبيعي.|Measure horizontally just above the hip bone after a normal exhalation without squeezing.',
+          )}
+        </small>
+      </div>
+    )}
+    {id === 'energy' && (
+      <label>
+        {t('نشاطك المعتاد|Usual activity')}
+        <select name="factor">
+          <option value="1.2">{t('جلوس معظم اليوم · 1.2|Mostly seated · 1.2')}</option>
+          <option value="1.375">{t('مشي خفيف عدة أيام · 1.375|Light walking several days · 1.375')}</option>
+          <option value="1.55">
+            {t('رياضة متوسطة معظم الأيام · 1.55|Moderate exercise most days · 1.55')}
+          </option>
+          <option value="1.725">{t('عمل بدني شاق يوميًا · 1.725|Daily strenuous work · 1.725')}</option>
+        </select>
+      </label>
+    )}
+    {dates && (
+      <>
+        <label>
+          {t('أول يوم من آخر دورة|First day of last period')}
+          <input type="date" name="start" />
+        </label>
+        <label>
+          {t('طول الدورة المعتاد بالأيام|Usual cycle length in days')}
+          <input name="lengthDays" inputmode="numeric" />
+        </label>
+        <label>
+          <input name="regular" type="checkbox" /> {t('دورتي منتظمة|My cycles are regular')}
+        </label>
+      </>
+    )}
+    <p class="warn" role="alert" hidden></p>
+    <div class="row">
+      <button class="btn" type="submit">
+        <Calculator size={20} />
+        {t('احسب|Calculate')}
+      </button>
+      <button class="link" type="reset">
+        <RotateCcw size={17} />
+        {t('ابدأ من جديد|Reset')}
+      </button>
+    </div>
+  </form>
+  <div class="note stick result" aria-live="polite" tabindex="-1">
+    <span class="eyebrow">{t('نتيجتك التقديرية|Your estimate')}</span>
+    <div id="estimate">
+      <p>
+        {t(
+          'أدخل بياناتك ثم اضغط «احسب». تُجرى العملية على جهازك فقط.|Enter your details and press Calculate. Your data stays on this device.',
+        )}
+      </p>
+    </div>
+    <div id="calculated" hidden>
+      <h3>{t('ماذا تعني النتيجة؟|What does this mean?')}</h3>
+      <p id="meaning"></p>
+      <button class="chip" id="revise">
+        {t('عدّل البيانات|Edit inputs')}
+      </button>
+      {id === 'bmr' && (
+        <button class="link" data-energy={u('calculators/energy')}>
+          {t('نقل القيم لمرة واحدة إلى حاسبة السعرات|Use these values once for daily calories')}
+        </button>
+      )}
+    </div>
+  </div>
+</div>
+<section class="block read">
+  <h2>{t('طريقة الحساب وحدودها|Method and limitations')}</h2>
+  <p>{t(methods[id])}</p>
+  <div class="row">
+    <a class="link" href={calc.url} target="_blank" rel="noreferrer">
+      {calc.source} ↗
+    </a>
+    <button class="chip" data-copy={u(calc.path)}>
+      <Share2 size={17} />
+      {t('نسخ رابط الأداة دون القيم|Copy tool link without inputs')}
+    </button>
+    <a class="link" href={u('calculators')}>
+      {t('كل الحاسبات|All calculators')}
+    </a>
+  </div>
+  {energy && (
+    <a class="link" href={u('energy-guide#daily')}>
+      {t('طاقة الراحة والطاقة اليومية|Resting and daily energy')}
+    </a>
+  )}
 </section>
 <script src="../calculate.js"></script>

@@ -1,30 +1,219 @@
 ---
-import {tr,main,days,address,tel,phone,phones,map,posts,faqs} from '../data/site'
-import {Phone,Navigation,Share2} from '@lucide/astro'
-const {en,u,p}=Astro.props,t=tr(en)
+import { tr, main, days, address, tel, phone, phones, map, posts, faqs } from '../data/site';
+import { Phone, Navigation, Share2 } from '@lucide/astro';
+const { en, u, p } = Astro.props,
+  t = tr(en);
 ---
-{['visit','contact'].includes(p)&&<div class="split">
-<div><section class="note spaced" id="location"><h2>{t('أمام فندق الهملايا|Opposite Himalaya Hotel')}</h2><p>{t(address)}</p>
-<div class="row"><a class="btn" href={map} id="go" target="_blank" rel="noreferrer"><Navigation size={19}/>{t('افتح الاتجاهات|Open directions')}</a><button class="chip" data-copy={t(address)}>{t('نسخ العنوان|Copy address')}</button>
-<button class="link" data-copy={u('visit')}><Share2 size={18}/>{t('نسخ رابط دليل الزيارة|Copy visit guide link')}</button></div>
-<p role="status" id="offline" hidden>{t('تعذّر الاتصال. انسخ العنوان أعلاه أو اتصل بالمركز لوصف الطريق.|Offline. Copy the address or call for directions.')}</p>
-</section>
-{p==='visit'?<>
-<section class="panel" id="steps"><div class="between"><h2>{t('قائمة الزيارة الأولى|First visit checklist')}</h2><button class="link" data-print>{t('طباعة|Print')}</button></div>
-{['قبل أن تخرج|Before leaving','عند الوصول|On arrival','بعد الزيارة|After the visit'].map((s,i)=><div id={'step'+i}><h3>{t(s)}</h3>{[['اتصل لتأكيد حضور الطبيب والتحضير المطلوب.|Call to confirm attendance and preparation.','خذ طلب الطبيب والتقارير المتعلقة بالزيارة إن وجدت.|Bring any relevant reports or referrals.'],['توجه للاستقبال واذكر القسم أو اسم الطبيب.|Tell reception the department or doctor.'],['اسأل عن موعد النتائج وطريقة استلامها والمتابعة.|Ask when to collect results and how to follow up.']][i].map(a=><label><input type="checkbox"/> {t(a)}</label>)}</div>)}</section>
-<section class="block"><h2>{t('التأمين والمرافقون|Insurance and accessibility')}</h2><p>{t('لم تُنشر قائمة بشركات التأمين. تحقّق من تغطية الخدمة بالاتصال. إذا كنت تحتاج مساعدة في الدخول، اسأل عن المواقف والمصعد واصطحاب مرافق قبل التوجه للمركز.|No verified insurer list is available. Call about coverage, parking, lift access or companion assistance before leaving.')}</p><a href={tel} class="link"><Phone/>{phone}</a></section></>:<section class="panel"><h2>{t('الحجز والاستفسارات|Booking and enquiries')}</h2>{phones.map(([n,h],i)=><a href={h} class="line"><span>{t(i===0?'الحجز وتعديل الموعد|Bookings and changes':i===1?'جوال إضافي|Alternate mobile':'الهاتف الأرضي|Landline')}</span><bdi dir="ltr">{n}</bdi></a>)}<h3>{t('الملاحظات والشكاوى|Feedback and complaints')}</h3><p>{t('اتصل واطلب التحدث مع الإدارة. تجنّب مشاركة بياناتك الصحية في الملاحظات.|Call and ask for management. Avoid sharing health details in feedback.')}</p>{import.meta.env.DEV&&<a class="link" href="/studio#feedback">تجربة نموذج الملاحظات</a>}</section>}
-</div><aside class="panel" id="hours"><h2>{t('أوقات العمل|Opening hours')}</h2><p>{t('بتوقيت عدن. لم تُعتمد أوقات الأقسام أو استثناءات العطلات بعد.|Aden time. Department and holiday hours await confirmation.')}</p>
-{days.map((d,i)=><div class="line" data-today={i}>{t(d)} <a href={tel} class="link">{t('اتصل للتأكيد|Call to confirm')}</a></div>)}<a class="btn" href={u('schedule')}>{t(main.schedule)}</a></aside>
-</div>}
-{p==='faq'&&<section data-filter class="wrap read"><input type="search" aria-label={t('البحث في الأسئلة|Search FAQs')} placeholder={t('ابحث في الأسئلة|Search questions')}/><div class="empty" hidden>{t('لا توجد نتائج|No matches')} <button class="link" data-reset>{t('مسح البحث|Clear')}</button></div>
-{faqs.map(([q,a,link],i)=><details id={'q'+i} data-item={q+' '+a}><summary>{t(q)}</summary><p>{t(a)}</p><div class="between"><a href={u(link)} class="link">{t(main[link])}</a><button class="chip" data-copy={u('faq#q'+i)}>{t('مشاركة السؤال|Copy question link')}</button></div></details>)}</section>}
-{p==='about'&&<div class="pair"><div><h2>{t(main[''])}</h2><p>{t(posts[2].desc)}</p><p>{t(address)}</p><a class="btn" href={u('services')}>{t(main.services)}</a></div><div class="note"><h2>{t('محطات من عام 2026|2026 timeline')}</h2>{[...posts].reverse().map(a=><a href={u(a.path)} class="line"><b>{t(a.date)}</b>{t(a.name)}</a>)}</div></div>}
-{p==='privacy'&&<article class="wrap read"><a href="#data" class="link">{t('البيانات|Data')}</a> · <a href="#terms" class="link">{t('الاستخدام|Terms')}</a>
-<h2 id="data">{t('خصوصيتك|Your privacy')}</h2><p>{t('يعمل البحث والحساب داخل المتصفح. لا تستخدم أدوات تتبع ولا تضع معلومات شخصية في البحث. قد تسجل الاستضافة عنوان الشبكة والصفحات المطلوبة. تخضع الخرائط والمصادر الخارجية لسياسات الجهات التي تقدمها.|Search and calculations run locally without analytics. Avoid personal details in search. Hosting may log IP addresses and pages. External sites have their own policies.')}</p>
-<h2 id="terms">{t('استخدام الموقع|Use of this site')}</h2><p>{t('المعلومات عامة ولا تغني عن التقييم الطبي. المواعيد والخدمات تحتاج تأكيدًا هاتفيًا. لا يرسل الموقع طلبات طبية ولا يعرض النتائج.|General information cannot replace medical assessment. Confirm appointments and services by phone. No medical requests or results are handled here.')}</p><a href={u('contact')} class="link">{t(main.contact)}</a></article>}
+
+{['visit', 'contact'].includes(p) && (
+  <div class="split">
+    <div>
+      <section class="note spaced" id="location">
+        <h2>{t('أمام فندق الهملايا|Opposite Himalaya Hotel')}</h2>
+        <p>{t(address)}</p>
+        <div class="row">
+          <a class="btn" href={map} id="go" target="_blank" rel="noreferrer">
+            <Navigation size={19} />
+            {t('افتح الاتجاهات|Open directions')}
+          </a>
+          <button class="chip" data-copy={t(address)}>
+            {t('نسخ العنوان|Copy address')}
+          </button>
+          <button class="link" data-copy={u('visit')}>
+            <Share2 size={18} />
+            {t('نسخ رابط دليل الزيارة|Copy visit guide link')}
+          </button>
+        </div>
+        <p role="status" id="offline" hidden>
+          {t(
+            'تعذّر الاتصال. انسخ العنوان أعلاه أو اتصل بالمركز لوصف الطريق.|Offline. Copy the address or call for directions.',
+          )}
+        </p>
+      </section>
+      {p === 'visit' ? (
+        <>
+          <section class="panel" id="steps">
+            <div class="between">
+              <h2>{t('قائمة الزيارة الأولى|First visit checklist')}</h2>
+              <button class="link" data-print>
+                {t('طباعة|Print')}
+              </button>
+            </div>
+            {['قبل أن تخرج|Before leaving', 'عند الوصول|On arrival', 'بعد الزيارة|After the visit'].map(
+              (s, i) => (
+                <div id={'step' + i}>
+                  <h3>{t(s)}</h3>
+                  {[
+                    [
+                      'اتصل لتأكيد حضور الطبيب والتحضير المطلوب.|Call to confirm attendance and preparation.',
+                      'خذ طلب الطبيب والتقارير المتعلقة بالزيارة إن وجدت.|Bring any relevant reports or referrals.',
+                    ],
+                    ['توجه للاستقبال واذكر القسم أو اسم الطبيب.|Tell reception the department or doctor.'],
+                    [
+                      'اسأل عن موعد النتائج وطريقة استلامها والمتابعة.|Ask when to collect results and how to follow up.',
+                    ],
+                  ][i].map((a) => (
+                    <label>
+                      <input type="checkbox" /> {t(a)}
+                    </label>
+                  ))}
+                </div>
+              ),
+            )}
+          </section>
+          <section class="block">
+            <h2>{t('التأمين والمرافقون|Insurance and accessibility')}</h2>
+            <p>
+              {t(
+                'لم تُنشر قائمة بشركات التأمين. تحقّق من تغطية الخدمة بالاتصال. إذا كنت تحتاج مساعدة في الدخول، اسأل عن المواقف والمصعد واصطحاب مرافق قبل التوجه للمركز.|No verified insurer list is available. Call about coverage, parking, lift access or companion assistance before leaving.',
+              )}
+            </p>
+            <a href={tel} class="link">
+              <Phone />
+              {phone}
+            </a>
+          </section>
+        </>
+      ) : (
+        <section class="panel">
+          <h2>{t('الحجز والاستفسارات|Booking and enquiries')}</h2>
+          {phones.map(([n, h], i) => (
+            <a href={h} class="line">
+              <span>
+                {t(
+                  i === 0
+                    ? 'الحجز وتعديل الموعد|Bookings and changes'
+                    : i === 1
+                      ? 'جوال إضافي|Alternate mobile'
+                      : 'الهاتف الأرضي|Landline',
+                )}
+              </span>
+              <bdi dir="ltr">{n}</bdi>
+            </a>
+          ))}
+          <h3>{t('الملاحظات والشكاوى|Feedback and complaints')}</h3>
+          <p>
+            {t(
+              'اتصل واطلب التحدث مع الإدارة. تجنّب مشاركة بياناتك الصحية في الملاحظات.|Call and ask for management. Avoid sharing health details in feedback.',
+            )}
+          </p>
+          {import.meta.env.DEV && (
+            <a class="link" href="/studio#feedback">
+              تجربة نموذج الملاحظات
+            </a>
+          )}
+        </section>
+      )}
+    </div>
+    <aside class="panel" id="hours">
+      <h2>{t('أوقات العمل|Opening hours')}</h2>
+      <p>
+        {t(
+          'بتوقيت عدن. لم تُعتمد أوقات الأقسام أو استثناءات العطلات بعد.|Aden time. Department and holiday hours await confirmation.',
+        )}
+      </p>
+      {days.map((d, i) => (
+        <div class="line" data-today={i}>
+          {t(d)}{' '}
+          <a href={tel} class="link">
+            {t('اتصل للتأكيد|Call to confirm')}
+          </a>
+        </div>
+      ))}
+      <a class="btn" href={u('schedule')}>
+        {t(main.schedule)}
+      </a>
+    </aside>
+  </div>
+)}
+{p === 'faq' && (
+  <section data-filter class="wrap read">
+    <input
+      type="search"
+      aria-label={t('البحث في الأسئلة|Search FAQs')}
+      placeholder={t('ابحث في الأسئلة|Search questions')}
+    />
+    <div class="empty" hidden>
+      {t('لا توجد نتائج|No matches')}{' '}
+      <button class="link" data-reset>
+        {t('مسح البحث|Clear')}
+      </button>
+    </div>
+    {faqs.map(([q, a, link], i) => (
+      <details id={'q' + i} data-item={q + ' ' + a}>
+        <summary>{t(q)}</summary>
+        <p>{t(a)}</p>
+        <div class="between">
+          <a href={u(link)} class="link">
+            {t(main[link])}
+          </a>
+          <button class="chip" data-copy={u('faq#q' + i)}>
+            {t('مشاركة السؤال|Copy question link')}
+          </button>
+        </div>
+      </details>
+    ))}
+  </section>
+)}
+{p === 'about' && (
+  <div class="pair">
+    <div>
+      <h2>{t(main[''])}</h2>
+      <p>{t(posts[2].desc)}</p>
+      <p>{t(address)}</p>
+      <a class="btn" href={u('services')}>
+        {t(main.services)}
+      </a>
+    </div>
+    <div class="note">
+      <h2>{t('محطات من عام 2026|2026 timeline')}</h2>
+      {[...posts].reverse().map((a) => (
+        <a href={u(a.path)} class="line">
+          <b>{t(a.date)}</b>
+          {t(a.name)}
+        </a>
+      ))}
+    </div>
+  </div>
+)}
+{p === 'privacy' && (
+  <article class="wrap read">
+    <a href="#data" class="link">
+      {t('البيانات|Data')}
+    </a>{' '}
+    ·{' '}
+    <a href="#terms" class="link">
+      {t('الاستخدام|Terms')}
+    </a>
+    <h2 id="data">{t('خصوصيتك|Your privacy')}</h2>
+    <p>
+      {t(
+        'يعمل البحث والحساب داخل المتصفح. لا تستخدم أدوات تتبع ولا تضع معلومات شخصية في البحث. قد تسجل الاستضافة عنوان الشبكة والصفحات المطلوبة. تخضع الخرائط والمصادر الخارجية لسياسات الجهات التي تقدمها.|Search and calculations run locally without analytics. Avoid personal details in search. Hosting may log IP addresses and pages. External sites have their own policies.',
+      )}
+    </p>
+    <h2 id="terms">{t('استخدام الموقع|Use of this site')}</h2>
+    <p>
+      {t(
+        'المعلومات عامة ولا تغني عن التقييم الطبي. المواعيد والخدمات تحتاج تأكيدًا هاتفيًا. لا يرسل الموقع طلبات طبية ولا يعرض النتائج.|General information cannot replace medical assessment. Confirm appointments and services by phone. No medical requests or results are handled here.',
+      )}
+    </p>
+    <a href={u('contact')} class="link">
+      {t(main.contact)}
+    </a>
+  </article>
+)}
 <script>
-const check=()=>{const b=document.querySelector<HTMLElement>('#offline');if(b)b.hidden=navigator.onLine}
-check();window.addEventListener('offline',check);window.addEventListener('online',check)
-function reveal(){const q=document.getElementById(location.hash.slice(1));if(q instanceof HTMLDetailsElement)q.open=true}
-reveal();window.addEventListener('hashchange',reveal)
+  const check = () => {
+    const b = document.querySelector<HTMLElement>('#offline');
+    if (b) b.hidden = navigator.onLine;
+  };
+  check();
+  window.addEventListener('offline', check);
+  window.addEventListener('online', check);
+  function reveal() {
+    const q = document.getElementById(location.hash.slice(1));
+    if (q instanceof HTMLDetailsElement) q.open = true;
+  }
+  reveal();
+  window.addEventListener('hashchange', reveal);
 </script>
