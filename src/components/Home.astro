@@ -2,6 +2,7 @@
 import { tr, main, groups, doctors, posts, address, tel, phone, faqs } from '../data/site';
 import {
   Activity,
+  ArrowUpLeft,
   Phone,
   MapPin,
   ArrowLeft,
@@ -26,7 +27,7 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
   <img
     src="/images/lens1817.webp"
     srcset="/images/lens960.webp 960w, /images/lens1817.webp 1817w"
-    sizes="(max-width:720px) 145vw,100vw"
+    sizes="(max-width:720px) 150vw,100vw"
     width="1817"
     height="866"
     fetchpriority="high"
@@ -35,15 +36,15 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
   <div class="wrap">
     <div class="copy">
       <div class="eyebrow">
-        <Activity color="#c52332" size={35} />
-        {t('رؤية حديثة في التشخيص|A modern approach to diagnosis')}
+        <Activity size={26} />
+        {t('عدن  ·  المنصورة  ·  شارع التسعين|Al Mansoura, Aden · 90 Street')}
       </div>
       <h1>
         {t('مركز ومختبرات|Aden Diagnostic')} <span>{t('عدن التشخيصي|Center & Laboratories')}</span>
       </h1>
       <p>
         {t(
-          'مختبرات طبية، قسم أشعة وعيادات تخصصية في شارع التسعين بالمنصورة|Laboratory tests, radiology and specialty clinics on 90 Street in Al Mansoura.',
+          'العيادات التخصصية والمختبرات والأشعة في مكان واحد. اختر طبيبك وخطّط لزيارتك.|Specialty clinics, laboratory tests and imaging in one place. Find your doctor and plan your visit.',
         )}
       </p>
       <div class="row">
@@ -51,67 +52,68 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
           <CalendarDays size={21} />
           {t('اطلب موعدًا|Request a visit')}
         </a>
-        <a class="btn outline" href={u('services')}>
+        <a class="btn outline" href={u('doctors')}>
           <Stethoscope size={21} />
-          {t('استكشف الخدمات|Explore services')}
+          {t('اختر طبيبك|Find a doctor')}
         </a>
       </div>
-      <div class="place">
-        <MapPin color="var(--red)" size={19} />
-        {t('عدن، كابوتا، أمام فندق الهملايا|Opposite Himalaya Hotel, Aden')}{' '}
-        <a class="link" href={u('contact')}>
-          {t('الاتجاهات|Directions')} ↗
-        </a>
-      </div>
+      <a class="place" href={u('contact')}>
+        <MapPin size={18} />
+        {t('كابوتا، أمام فندق الهملايا|Kabota, opposite Himalaya Hotel')}
+        <ArrowUpLeft size={16} />
+      </a>
     </div>
   </div>
 </section>
 <div class="wrap">
-  <div class="choices">
-    {Object.entries(groups).map(([k, name], i) => (
-      <a class="choice" href={u(urls[i])}>
-        <div>
-          <h2>{t(name)}</h2>
-          <p>{t(info[i])}</p>
-          <span>
-            {t(['تصفّح العيادات|Clinics', 'تصفّح الفحوصات|Browse tests', 'خدمات الأشعة|Imaging'][i])}
-            <ArrowLeft size={19} />
-          </span>
-        </div>
-        <img src={'/images/' + k + '.webp'} width="116" height="116" alt="" />
-      </a>
-    ))}
-  </div>
-  <div class="quick between">
-    <button class="link" data-search>
-      <Search />
-      {t('عن ماذا تبحث؟|What are you looking for?')}
+  <div class="quick">
+    <button data-search>
+      <Search size={24} />
+      <span>{t('ابحث عن طبيب أو خدمة أو أداة صحية|Search for a doctor, service or health tool')}</span>
+      <ArrowLeft size={21} />
     </button>
-    <a class="link" href={u('schedule')}>
+    <a href={u('schedule')}>
       <CalendarDays />
       {t('مواعيد الأطباء|Doctor hours')}
     </a>
-    <a href={tel} class="link">
-      <Phone size={20} />
-      {t('لتأكيد دوام اليوم|Confirm today’s hours')} <bdi>{phone}</bdi>
+    <a href={tel}>
+      <Phone size={21} />
+      <span>{t('اتصل بنا|Call us')} <bdi>{phone}</bdi></span>
     </a>
   </div>
-  <section class="note tools between">
-    <div>
-      <span class="eyebrow">
-        <Scan />
-        {t(main.tools)}
-      </span>
-      <h2>{t('بماذا نقدر نساعدك اليوم؟|How can we help you today?')}</h2>
+  <section class="departments">
+    <div class="between">
+      <h2>{t('الأقسام الطبية|Medical departments')}</h2>
+      <a class="link" href={u('services')}>{t('كل الخدمات|All services')} <ArrowLeft size={18} /></a>
     </div>
-    <div class="row">
-      <a class="btn" href={u('body-map')}>
-        {t('استكشف الجسم|Explore the body')}
-      </a>
-      <a class="btn outline" href={u('calculators')}>
-        <Calculator size={19} />
-        {t('الحاسبات|Calculators')}
-      </a>
+    <div class="choices">
+      {Object.entries(groups).map(([k, name], i) => (
+        <a class="choice" href={u(urls[i])}>
+          <div>
+            <h2>{t(name)}</h2>
+            <p>{t(info[i])}</p>
+            <span>
+              {t(['تصفّح العيادات|Clinics', 'تصفّح الفحوصات|Browse tests', 'خدمات الأشعة|Imaging'][i])}
+              <ArrowLeft size={19} />
+            </span>
+          </div>
+          <img src={'/images/' + k + '.webp'} width="116" height="116" alt="" />
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="tools">
+    <div class="tools-copy">
+      <a class="eyebrow" href={u('tools')}><Scan size={21} />{t(main.tools)}</a>
+      <h2>{t('استكشف خريطة الجسم|Explore the body map')}</h2>
+      <p>{t('اختر موضعاً على الرسم لتقرأ عنه وتتعرّف على التخصصات المرتبطة به.|Select a region to learn about it and explore related specialties.')}</p>
+      <div class="row">
+        <a class="btn" href={u('body-map')}>{t('افتح الخريطة|Open body map')} <ArrowLeft size={19} /></a>
+        <a class="link" href={u('calculators')}><Calculator size={20} />{t('الحاسبات الصحية|Health calculators')}</a>
+      </div>
+    </div>
+    <div class="anatomy" aria-hidden="true">
+      <img loading="lazy" src="/images/body.webp" width="440" height="440" alt="" />
     </div>
   </section>
   <section class="block">
@@ -214,7 +216,7 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
         {t(main.blog)}
       </a>
     </div>
-    <div class="grid">
+    <div class="grid news">
       {posts.map((p) => (
         <a class="card" href={u(p.path)}>
           <span class="eyebrow">{t(p.date)}</span>
@@ -238,271 +240,236 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
   .hero {
     position: relative;
     isolation: isolate;
-    background: #eff9ff;
     overflow: hidden;
+    color: white;
+    background: #062646;
   }
-  .hero > img,
-  .hero:after {
+  .hero > img, .hero::after, .hero::before {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 42% 68%;
     z-index: -2;
+    content: '';
+    object-fit: cover;
+    object-position: 25% 66%;
   }
   .hero > img {
-    animation: lens 1s ease-out;
-    transform-origin: 30% 70%;
+    animation: focus-lens 1.3s ease-out;
+    transform-origin: center;
+    mask-image: linear-gradient(90deg, black 24%, #0009 40%, transparent 61%);
   }
-  @keyframes lens {
-    from {
-      transform: scale(1.055);
-    }
-  }
-  .hero:after {
-    content: '';
-    background: linear-gradient(90deg, transparent 37%, #eff9ffeb 59%, #f1f9ff 86%, #e8f6ff);
+  @keyframes focus-lens { from { transform: scale(1.055) } }
+  .hero::after {
+    background: linear-gradient(0deg, #021931ab, transparent 28%),
+      radial-gradient(ellipse at 80% 5%, #12659480, transparent 47%);
     z-index: -1;
   }
-  .copy {
-    width: 51%;
-    padding-block: clamp(50px, 4.6vw, 78px) clamp(98px, 8vw, 145px);
+  .hero::before {
+    background: radial-gradient(circle, #a1edff48 1px, transparent 1.5px) 0 0 / 17px 17px;
+    mask-image: linear-gradient(125deg, transparent 72%, black);
   }
-  .copy .eyebrow {
-    font-size: 1.3rem;
+  .copy {
+    width: 49%;
+    padding-block: clamp(44px, 4vw, 80px) clamp(78px, 7vw, 130px);
+  }
+  .copy .eyebrow, .tools .eyebrow {
+    color: #aaedff;
+    gap: 12px;
+    font-size: 1.04rem;
+    font-weight: 650;
   }
   h1 {
-    font-size: clamp(2.6rem, 4.22vw, 4rem);
-    line-height: 1.36;
-    margin: 14px 0 18px;
+    font-size: clamp(2.7rem, 5.2vw, 4.9rem);
+    color: white;
+    font-weight: 850;
+    line-height: 1.26;
+    margin: 12px 0 20px;
   }
-  h1 span {
-    display: block;
-    color: var(--blue);
-  }
+  h1 span { display: block; color: #70e3f8 }
   .copy p {
-    font-size: clamp(1.16rem, 1.55vw, 1.4rem);
-    max-width: 18em;
-    line-height: 1.7;
-    margin-bottom: 27px;
+    font-size: clamp(1rem, 1.28vw, 1.19rem);
+    max-width: 26em;
+    line-height: 1.95;
+    color: #e0edf6;
+    margin: 0 0 24px;
+    text-wrap: balance;
   }
-  .copy .btn {
-    font-size: 1.12rem;
-    min-height: 55px;
+  .copy .btn, .tools .btn {
+    font-size: 1.1rem;
+    min-height: 54px;
     padding-inline: 28px;
+    background: #77e7f5;
+    border-color: transparent;
+    color: #032942;
+    font-weight: 800;
   }
-  .place,
-  .choice span {
-    display: flex;
-    gap: 9px;
-    align-items: center;
-    font-weight: 500;
-    font-size: 1rem;
-    flex-wrap: wrap;
-  }
+  .copy .outline { color: white; background: #ffffff08; border-color: #cbe5f370 }
+  .copy .btn:hover, .tools .btn:hover { color: #022c50; background: white }
   .place {
-    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    margin-top: 10px;
+    color: #e2f3fb;
+    font-size: .9rem;
   }
-  .place a {
-    margin-inline-start: 8px;
-  }
-  .choices {
-    display: grid;
+  .place:hover { color: #87ebfa }
+  .quick {
     position: relative;
-    margin-top: clamp(-80px, -5vw, -60px);
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
+    margin-top: -44px;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 2fr 1fr 1fr;
+    background: white;
+    padding: 15px;
+    border-radius: 22px;
+    border: 1px solid #e0ecf5;
+    box-shadow: 0 14px 40px #0b335916;
+    color: var(--navy);
+    font: 730 1.07rem/1.5 var(--head);
   }
+  .quick button, .quick a, .choice span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+  }
+  .quick a { min-height: 44px }
+  .quick a + a { border-inline-start: 1px solid var(--line) }
+  .quick bdi { display: inline-block; margin-inline: 4px; color: var(--blue) }
+  .quick :global(svg) { color: var(--blue) }
+  .quick button {
+    background: #f1f7fb;
+    text-align: start;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-weight: 600;
+    min-height: 58px;
+    color: var(--ink);
+  }
+  .quick button:hover { background: var(--ice); box-shadow: inset 0 0 0 1px #add9ea }
+  .quick button span { flex: 1 }
+  .departments { padding-block: clamp(36px, 4vw, 68px) }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px }
   .choice {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(110deg, #f1f9ff, white 59%);
-    border: 1px solid #dbeaf5;
-    border-radius: 22px;
-    box-shadow: var(--shadow);
-    padding: clamp(18px, 2.15vw, 34px) 6%;
-  }
-  .choice img {
-    width: 31%;
-    filter: drop-shadow(0 10px 8px #06426b1c);
-    transition: transform 0.2s;
-  }
-  .choice:hover img {
-    transform: translateY(-4px) rotate(-3deg);
-  }
-  .choice h2 {
-    font-size: clamp(1.08rem, 1.5vw, 1.4rem);
-  }
-  .choice span {
-    font-weight: 600;
-    color: var(--blue);
-  }
-  .choice p {
-    font-size: 1rem;
-    margin: 6px 0 16px;
-  }
-  .quick {
-    margin: 32px 0;
-    padding: 14px 0;
-    border-block: 1px solid var(--line);
-  }
-  .tools {
-    padding: 4%;
-    background: linear-gradient(110deg, #d7efff, #f0f9ff);
-  }
-  .gallery {
-    background: linear-gradient(110deg, #d9f1ff, #f3faff);
+    background: linear-gradient(120deg, #ddf1fa, #f4faff 69%);
+    padding: 7% 6%;
     border-radius: 22px;
     overflow: hidden;
   }
-  figure {
-    display: flex;
-    margin: 0;
-    align-items: center;
-    justify-content: space-between;
+  .choice:nth-child(2) { background: linear-gradient(120deg,#d5f2f1,#f0faf8 69%) }
+  .choice:nth-child(3) { background: linear-gradient(120deg,#dfe7fa,#f4f6ff 69%) }
+  .choice img {
+    width: 32%;
+    filter: drop-shadow(0 14px 8px #06426b1c);
+    transition: transform .35s;
   }
-  figure img {
-    width: 48%;
-    height: 290px;
-    object-fit: contain;
-    order: 2;
-    margin-block: 16px;
+  .choice:hover img { transform: translateY(-5px) rotate(-5deg) scale(1.07) }
+  .choice h2 { font-size: clamp(1.15rem, 1.6vw, 1.48rem) }
+  .choice span { justify-content: start; color: var(--blue); font: 760 1rem/1.5 var(--head) }
+  .choice p { font-size: .9rem; margin: 6px 0 18px }
+  .tools {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    background: radial-gradient(circle at 20% 30%, #105788, #052749 60%);
+    color: #e3f6ff;
+    border-radius: 28px;
+    overflow: hidden;
   }
+  .tools-copy { padding: clamp(25px, 4.4vw, 65px); padding-inline-end: 12px; align-self: center }
+  .tools h2 { color: white; margin: 12px 0 }
+  .tools p { max-width: 28em; margin-bottom: 25px }
+  .tools .link { color: white; margin-inline: 6px }
+  .anatomy {
+    position: relative;
+    background: repeating-radial-gradient(circle, transparent 0 42px, #8adfff2b 43px 44px);
+    mask-image: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+  }
+  .anatomy img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+  .gallery {
+    background: linear-gradient(110deg, #d9f1ff, #f3faff);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  figure { display: flex; margin: 0; align-items: center; justify-content: space-between }
+  figure img { width: 48%; height: 290px; object-fit: contain; order: 2; margin-block: 16px }
   figure:first-child img {
     object-fit: cover;
     object-position: left;
     margin: 0;
     mask-image: linear-gradient(90deg, black 70%, transparent);
   }
-  figcaption {
-    padding: 4%;
-  }
-  .gallery .row {
-    padding: 18px 4%;
-    gap: 8px;
-  }
+  figcaption { padding: 4% }
+  .gallery .row { padding: 18px 4%; gap: 8px }
+  .news .card { border-inline-start: 4px solid #46bdd6 }
   :global(html[lang='en']) .hero > img,
-  :global(html[lang='en']) .hero:after {
-    scale: -1 1;
-  }
-  :global(html[lang='en']) h1 {
-    font-size: clamp(2rem, 3.2vw, 3rem);
-  }
-  @media (max-width: 1020px) {
-    .choice {
-      flex-direction: column-reverse;
-      text-align: center;
-    }
-    .choice img {
-      width: 80px;
-    }
-    .choice span {
-      justify-content: center;
-    }
-    .copy {
-      width: 55%;
-    }
-    .copy .btn {
-      padding-inline: 14px;
-      font-size: 1rem;
-    }
-    .hero:after {
-      background: linear-gradient(90deg, transparent 26%, #eff9fff5 52%);
-    }
-    .place {
-      font-size: 0.9rem;
-    }
-    h1 {
-      font-size: 5vw;
-    }
+  :global(html[lang='en']) .hero::after,
+  :global(html[lang='en']) .hero::before { scale: -1 1 }
+  :global(html[lang='en']) h1 { font-size: clamp(2rem, 3.55vw, 3.5rem); font-weight: 790 }
+  @media (max-width: 1040px) {
+    .copy { width: 51% }
+    .copy .btn, .tools .btn { padding-inline: 16px; font-size: 1rem }
+    .choice { flex-direction: column-reverse; text-align: center; justify-content: start; gap: 14px }
+    .choice img { width: 90px }
+    .choice span { justify-content: center }
+    .quick { font-size: .97rem; grid-template-columns: 1.7fr 1fr 1fr }
+    .quick a { gap: 6px }
+    .quick bdi { display: block; margin: 0 }
+    .hero > img { mask-image: linear-gradient(90deg, black 21%, transparent 54%) }
   }
   @media (max-width: 720px) {
-    .hero {
-      --h: clamp(240px, 66vw, 340px);
-    }
+    .hero { --photo: clamp(208px, 59vw, 320px) }
     .copy {
       width: 100%;
-      display: flex;
-      flex-direction: column;
       text-align: center;
-      align-items: center;
-      padding: 29px 0 calc(var(--h) + 4px);
+      padding: 32px 0 calc(var(--photo) - 18px);
     }
-    .hero > img,
-    .hero:after {
-      inset: auto auto 0 0;
-      height: var(--h);
-      width: 140%;
-      max-width: none;
-      object-position: 24% 80%;
+    .hero > img {
+      inset: auto 0 0;
+      height: var(--photo);
+      object-position: 19% 85%;
+      mask-image: linear-gradient(transparent, black 35% 78%, #0005);
     }
-    .hero:after {
-      background: linear-gradient(#eff9ff, transparent 34%);
-    }
-    .copy .eyebrow {
-      font-size: 1.05rem;
-    }
-    .copy h1 {
-      font-size: clamp(1.85rem, 8.9vw, 2.5rem);
-      margin: 9px 0 12px;
-    }
-    .copy p {
-      font-size: 1.06rem;
-      margin-bottom: 17px;
-      text-wrap: balance;
-    }
-    .copy .row {
-      gap: 9px;
-      justify-content: center;
-    }
-    .copy .btn {
-      min-height: 48px;
-      padding-inline: 11px;
-      gap: 6px;
-    }
-    .place {
-      margin-top: 5px;
-      font-size: 0.85rem;
-      gap: 4px;
-      justify-content: center;
-    }
-    .choices {
-      margin-top: -27px;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .choice {
-      flex-direction: row;
-      text-align: start;
-    }
-    .choice img {
-      width: 26%;
-    }
-    .choice span {
-      justify-content: flex-start;
-    }
-    .choice p {
-      font-size: 0.92rem;
-      margin-bottom: 8px;
-    }
-    figure {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-    figure img {
-      width: 100%;
-      height: 184px;
-    }
-    .gallery .chip {
-      padding-inline: 8px;
-      font-size: 0.9rem;
-    }
+    .hero::after { background: radial-gradient(ellipse at 80% 0, #15537c88, transparent 59%) }
+    .copy .eyebrow, .copy .row { justify-content: center; gap: 9px }
+    .copy .eyebrow { font-size: .91rem }
+    .copy h1 { font-size: clamp(2.28rem, 10.7vw, 3.45rem); margin: 10px 0 14px }
+    .copy p { font-size: .94rem; margin: 0 auto 18px }
+    .copy .btn { font-size: .97rem; min-height: 48px; padding-inline: 14px; gap: 7px }
+    .place { font-size: .83rem; margin-top: 4px }
+    .quick { grid-template-columns: 1fr 1fr; padding: 9px; gap: 8px 0; border-radius: 18px; font-size: .91rem }
+    .quick button { grid-column: 1/-1; padding: 10px 12px; gap: 8px; min-height: 50px }
+    .quick :global(svg) { width: 19px }
+    .quick a span { font-size: 0 }
+    .quick bdi { display: inline-block; font-size: .93rem }
+    .choices { grid-template-columns: 1fr; gap: 12px }
+    .departments .between { margin-bottom: 14px; gap: 8px }
+    .departments h2 { font-size: 1.36rem }
+    .choice { flex-direction: row; justify-content: space-between; text-align: start; padding: 18px 20px }
+    .choice img { width: min(28%, 106px) }
+    .choice span { justify-content: start }
+    .choice h2 { font-size: 1.2rem }
+    .choice p { margin-bottom: 10px }
+    .tools { grid-template-columns: 1fr; text-align: center }
+    .tools .row, .tools .eyebrow { justify-content: center }
+    .tools-copy { padding: 26px 14px 0 }
+    .tools p { font-size: .94rem; margin: 8px auto 16px }
+    .anatomy { height: 225px }
+    figure { flex-direction: column-reverse; align-items: stretch }
+    figure img { width: 100%; height: 184px }
+    .gallery .chip { padding-inline: 8px; font-size: .9rem }
   }
-  @media (max-width: 365px) {
-    .copy .btn :global(svg) {
-      display: none;
-    }
+  @media (max-width: 420px) {
+    :global(html[lang='en']) .copy h1 { font-size: 8.1vw }
+    :global(html[lang='en']) .copy .btn { padding-inline: 10px }
+  }
+  @media (max-width: 370px) {
+    .copy .btn :global(svg) { display: none }
+    .quick a { font-size: .83rem }
   }
 </style>

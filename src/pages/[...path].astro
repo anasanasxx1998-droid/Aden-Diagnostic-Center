@@ -19,7 +19,7 @@ import Layout from '../components/Layout.astro';
 import Home from '../components/Home.astro';
 import Booking from '../components/Booking.astro';
 import Visit from '../components/Visit.astro';
-import { ArrowLeft, Phone, UserRound, CalendarDays, List, Funnel, Activity } from '@lucide/astro';
+import { ArrowLeft, Phone, UserRound, CalendarDays, List, Funnel, Search, Activity } from '@lucide/astro';
 import Tools from '../components/Tools.astro';
 type Entry = {
   path: string;
@@ -131,7 +131,9 @@ const back = isDoc
                   </p>
                 </div>
               )}
-              <input
+              <div class="directory-search">
+                <Search size={21} />
+                <input
                 type="search"
                 aria-label={t('بحث|Search')}
                 placeholder={t(
@@ -139,12 +141,13 @@ const back = isDoc
                     ? 'ابحث باسم الطبيب أو التخصص|Search doctors or specialties'
                     : 'اكتب كلمة للبحث|Search by keyword',
                 )}
-              />
+                />
+              </div>
               {filters.length > 0 && (
                 <>
                   <button class="mobile chip" data-show>
                     <Funnel size={18} />
-                    {t('تصفية|Funnels')}
+                    {t('تصفية|Filters')}
                   </button>
                   <div class="row sheet" style="margin-block:16px">
                     {filters.map(([f, label, list]) => (
@@ -166,7 +169,7 @@ const back = isDoc
                   </div>
                 </>
               )}
-              <div class="between">
+              <div class="between filter-count">
                 <div class="row">
                   <span>
                     {t('عدد النتائج|Results')} <b data-count>{items.length}</b>
@@ -415,6 +418,37 @@ const back = isDoc
   )}
 </Layout>
 <style>
+  [data-filter] > .spaced {
+    background: white;
+    border: 1px solid var(--line);
+    padding: clamp(15px, 2vw, 24px);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    margin-top: clamp(-106px, -7vw, -52px);
+    position: relative;
+  }
+  .directory-search { position: relative; color: var(--blue) }
+  .directory-search :global(svg) {
+    position: absolute;
+    inset-inline-start: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .directory-search input[type=search] {
+    padding-inline-start: 47px;
+    background: #f4f9fc;
+    border-color: var(--line);
+  }
+  .sheet select { flex: 1 1 160px; font-family: var(--head); font-weight: 640 }
+  .filter-count { padding-top: 8px; font-size: .95rem }
+  .filter-count b { color: var(--blue) }
+  @media (max-width:720px) {
+    [data-show] { margin-top: 10px }
+    .filter-count { gap: 0 10px }
+    .filter-count .link { font-size: .91rem }
+  }
+
   .person .bubble {
     width: 110px;
     background: white;
