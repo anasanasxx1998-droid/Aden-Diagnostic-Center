@@ -39,7 +39,7 @@ test('Review-only pages, sample medicines and simulated forms stay out of the st
   for (const file of files.filter((path) => /\.(?:html|js|xml|json)$/.test(path))) {
     assert.doesNotMatch(
       readFileSync(join('dist', file), 'utf8'),
-      /\/studio|tylenol|معاينة خاصة|data-pane="consult"/i,
+      /\/studio|tylenol|growth-result|drug-compare|معاينة خاصة|data-pane="consult"/i,
       file,
     );
   }

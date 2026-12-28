@@ -9,14 +9,14 @@ let editing = null;
 function route() {
   const [part = 'drugs', id, time] = (location.hash.slice(1) || 'drugs').split('/');
   const pane =
-    part === 'reminders'
+    ['reminders','growth','compare'].includes(part)
       ? part
       : ['health', 'drugs'].includes(part)
         ? [part, id].filter(Boolean).join('/')
         : 'flow';
   all('[data-pane]').forEach((el) => (el.hidden = el.dataset.pane !== pane));
   all('.studio nav a').forEach((a) => a.classList.toggle('current', a.hash === '#' + part));
-  if (part === 'reminders' && id) {
+  if (['reminders','growth','compare'].includes(part) && id) {
     editing = null;
     field('drug').value = id;
   }

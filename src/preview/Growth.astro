@@ -1,0 +1,58 @@
+<section data-pane="growth" hidden>
+  <h2>نمو الأطفال · معاينة للمراجعة الطبية</h2>
+  <div class="split">
+    <form id="growth" class="panel" method="dialog" autocomplete="off" novalidate>
+      <p>استخدم المثال فقط. يقتصر هذا النموذج على عمر سنتين إلى أقل من خمس سنوات، مع قياس الطول واقفًا.</p>
+      <label>الرسم المرجعي<select name="plot"><option value="bmi">مؤشر كتلة الجسم حسب العمر</option><option value="mass">الوزن حسب العمر</option><option value="height">الطول حسب العمر</option></select></label>
+      <label>الجدول المرجعي<select name="sex"><option value="male">ذكور</option><option value="female">إناث</option></select></label>
+      <label>العمر بالأيام<input name="days" value="1095" inputmode="numeric"/></label>
+      <label>الطول بالسم<input name="cm" inputmode="decimal" value="100"/></label>
+      <label>الوزن بالكيلوغرام<input name="kg" inputmode="decimal" value="16"/></label>
+      <button class="btn">احسب واعرض المنحنى</button>
+      <button type="reset" class="chip">إعادة المثال</button>
+    </form>
+    <div class="note">
+      <p role="status" id="growth-result">اضغط احسب لتحميل جداول النمو المحلية.</p>
+      <div id="curve"></div>
+      <p>يمثل الخط وسيط المرجع حسب العمر. النقطة قياس واحد ولا تبيّن مسار نمو الطفل. راجع طبيب الأطفال للتفسير.</p>
+      <a href="https://www.who.int/tools/child-growth-standards" class="link" target="_blank" rel="noreferrer">معايير منظمة الصحة العالمية ↗</a>
+      <p>تُحسب القيم من مكتبة who-growth-standards 1.0.1. تنتظر المطابقة المستقلة مع الجداول الأصلية.</p>
+    </div>
+  </div>
+</section>
+<script>
+import {number,fmt} from '../data/formulas';
+const form=document.querySelector<HTMLFormElement>('#growth')!,output=document.getElementById('growth-result')!,curve=document.getElementById('curve')!;
+let run=0;
+form.onreset=()=>{run++;output.textContent='تمت إعادة المثال';curve.replaceChildren()};
+form.onsubmit=async(e)=>{
+ e.preventDefault();const token=++run;
+ curve.replaceChildren();const data=new FormData(form);
+ const [days,h,w]=['days','cm','kg'].map(k=>number(data.get(k)));
+ if(!(Number.isInteger(days)&&days>=731&&days<1826&&h>=55&&h<=145&&w>=5&&w<=50)){
+  output.textContent='تحقق من الوحدات والعمر بالأيام بين 731 و1825. هذا النموذج ذو نطاق محدود.';return;
+ }
+ output.textContent='تحميل الجداول…';
+ try{
+ const lib=await import('who-growth-standards'); if(run!==token)return;
+ const plot=data.get('plot'),sex=data.get('sex')==='male'?'male':'female';
+ const [fn,value,unit]=plot==='bmi'?[lib.bmiForAge,lib.bmi(w,h),'كغ/م²'] as const:plot==='mass'?[lib.weightForAge,w,'كغ'] as const:[lib.heightForAge,h,'سم'] as const;
+ const mark=(ageDays:number)=>fn(value,{ageDays,sex});
+ const result=mark(days);
+ if(!Number.isFinite(result.zScore)||Math.abs(result.zScore)>5)throw Error();
+ output.textContent='القياس '+fmt(value)+' '+unit+' · وسيط العمر '+fmt(result.median)+' · الدرجة المعيارية '+fmt(result.zScore);
+ const series=[731,912,1095,1278,1460,1643,1825,days].sort((a,b)=>a-b);
+ const pairs=[...new Set(series)].map(x=>[x,mark(x).median]);
+ const ymax=Math.max(value,...pairs.map(p=>p[1]))*1.1;
+ const xy=(x:number,y:number)=>[15+(x-731)*330/1094,162-y*145/ymax];
+ const [cx,cy]=xy(days,value);
+ const pts=pairs.map(([x,y])=>xy(x,y).join(',')).join(' ');
+ curve.innerHTML='<svg viewBox="0 0 365 190" role="img" aria-label="الوسيط حسب العمر بالأيام"><path d="M14 4V164H357" fill="none" stroke="#294466"/><polyline fill="none" stroke="#006da6" stroke-width="3" points="'+pts+'"/><circle r="6" fill="#b52132" cx="'+cx+'" cy="'+cy+'"/><text x="66" y="185">731</text><text x="350" y="185">1825</text></svg>';
+ const table=document.createElement('table');table.style.width='100%';
+ table.innerHTML='<thead><tr><th>العمر بالأيام</th><th>الوسيط '+unit+'</th></tr></thead>';
+ const body=table.createTBody();
+ for(const [x,y] of pairs){const row=body.insertRow();row.insertCell().textContent=String(x);row.insertCell().textContent=fmt(y)}
+ curve.append(table);
+ }catch{output.textContent='تعذّر عرض التقدير. راجع القياسات أو افتح الجداول المرجعية أدناه.'}
+};
+</script>

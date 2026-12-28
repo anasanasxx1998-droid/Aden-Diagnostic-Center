@@ -1,0 +1,51 @@
+---
+import {drugs} from './knowledge';
+---
+<section data-pane="compare" id="drug-compare" hidden>
+  <h2>قارن مكوّنات المستحضرات</h2>
+  <p>اختر مثالين أو ثلاثة. هذه أمثلة من مراجع أمريكية ولا تثبت التوفر في اليمن.</p>
+  <div class="row">
+    {drugs.map((d,i)=><label class="chip"><input type="checkbox" checked={i<2} value={d.id}/> {d.name}</label>)}
+  </div>
+  <p role="status"></p>
+  <div class="grid">
+   {drugs.map(d=><article class="card" data-ingredient={d.ingredient} data-product={d.id}>
+     <h3>{d.trade}</h3>
+     <b>{d.ingredient}</b><span>{d.form}</span>
+     <p>{d.use}</p>
+     <a class="link" href={'#drugs/'+d.id}>قراءة التنبيهات</a>
+     <a class="link" href={'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(d.key)} target="_blank" rel="noreferrer">بحث النشرة في DailyMed ↗</a>
+   </article>)}
+  </div>
+  <p class="warn">اختلاف المادة أو عدم ظهور تداخل لا يعني أن الجمع آمن أو أن المنتجات بدائل لبعضها. اعرض العبوات على الصيدلي.</p>
+  <h2>كيف تقرأ العبوة؟</h2>
+  <div class="split">
+    <div class="label" dir="ltr" lang="en"><b>EDUCATIONAL SAMPLE</b><h3>Substance X</h3><p>Tablets · 10 mg</p>LOT · EXAMPLE<br/>EXP · MM/YYYY</div>
+    <dl>
+    {[
+     ['المادة الفعالة','المكوّن المسؤول عن التأثير. راجع كل مكوّن في المستحضرات المركبة.'],
+     ['التركيز والشكل','في المثال ١٠ ملغ من مادة افتراضية في القرص الواحد. لا يدل ذلك على الجرعة.'],
+     ['LOT','رقم التشغيلة لتعقّب دفعة التصنيع.'],
+     ['EXP','تاريخ الانتهاء. راجع النشرة لمدة الاستخدام بعد الفتح وشروط التخزين.'],
+    ].map(([a,b])=><><dt><b>{a}</b></dt><dd>{b}</dd></>)}
+    </dl>
+  </div>
+  <a class="link" href="https://www.fda.gov/drugs/nonprescription-over-counter-drugs-consumer-information/over-counter-drug-facts-label" rel="noreferrer">دليل FDA للملصق الدوائي ↗</a>
+</section>
+<style>.label{background:white;border:1px solid var(--line);border-inline-start:18px solid var(--blue);margin-block:20px;padding:24px;box-shadow:var(--shadow);max-width:390px}.label>b{color:var(--red)}dd{margin:0 0 12px}</style>
+<script>
+const root=document.querySelector('#drug-compare')!;
+function update(){
+ const ids=Array.from(root.querySelectorAll<HTMLInputElement>('input:checked'),x=>x.value);
+ const ingredients=new Set();const repeats=new Set();
+ root.querySelectorAll<HTMLElement>('article').forEach(x=>{
+  x.hidden=!ids.includes(x.dataset.product!);
+  if(!x.hidden){
+    if(ingredients.has(x.dataset.ingredient))repeats.add(x.dataset.ingredient);
+    ingredients.add(x.dataset.ingredient);
+  }
+ });
+ root.querySelector('p[role]')!.textContent=ids.length<2?'أضف مستحضرًا آخر للمقارنة.':repeats.size?'مادة مكرّرة · '+[...repeats].join('، '):'لم تظهر مادة مشتركة في الأمثلة المختارة. المقارنة لا تفحص التداخلات.';
+}
+root.addEventListener('change',update);update();
+</script>
