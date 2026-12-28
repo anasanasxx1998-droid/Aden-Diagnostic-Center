@@ -16,7 +16,7 @@ function route() {
         : 'flow';
   all('[data-pane]').forEach((el) => (el.hidden = el.dataset.pane !== pane));
   all('.studio nav a').forEach((a) => a.classList.toggle('current', a.hash === '#' + part));
-  if (['reminders','growth','compare'].includes(part) && id) {
+  if (part === 'reminders' && id) {
     editing = null;
     field('drug').value = id;
   }

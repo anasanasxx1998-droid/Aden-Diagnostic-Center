@@ -69,6 +69,14 @@ if ($('[data-explorer]')) {
       }),
   );
   function filter() {
+    const node=input.value.trim()&&all('[data-organ]').find(a=>match(input.value,a.dataset.organ+' '+a.pathname));
+    $('#organ-result').hidden=!node;
+    if(node){
+      const a=$('#organ-link');a.href=node.href;a.textContent=node.textContent+(en?' · Explore':' · استكشف');
+      $('#no-area').hidden=true;
+      key=node.pathname.endsWith('heart')||node.pathname.endsWith('lungs')?'chest':'belly';
+      draw();return
+    }
     const a = all('#area option').slice(1);
     a.forEach((o) => (o.hidden = !match(input.value, o.dataset.name)));
     $('#no-area').hidden = a.some((o) => !o.hidden);
@@ -78,6 +86,22 @@ if ($('[data-explorer]')) {
     }
   }
   input.oninput = filter;
+  input.onkeydown=ev=>{if(ev.key==='Enter'&&!$('#organ-result').hidden)$('#organ-link').click()};
+  const quiz=en?[
+    ['heart','Which organ pumps blood around the body?','Four chambers','The heart pumps blood through two circuits.'],
+    ['lungs','Where does gas exchange occur?','Air enters through the trachea','Alveoli in the lungs exchange oxygen and carbon dioxide.'],
+    ['stomach','Where does swallowed food mix with acidic juices?','Just after the oesophagus','Stomach muscles mix food with digestive juices.']
+  ]:[
+    ['heart','أي عضو يضخ الدم إلى الجسم؟','يتكوّن من أربع حجرات','القلب يضخ الدم في دورتين.'],
+    ['lungs','أين يحدث تبادل الغازات مع الهواء؟','يمر الهواء أولًا عبر القصبة الهوائية','تتبادل الحويصلات في الرئتين الأكسجين وثاني أكسيد الكربون.'],
+    ['stomach','أين يمتزج الطعام بالعصارات الحمضية؟','يتصل بالمريء','تخلط عضلات المعدة الطعام بالعصارات الهاضمة.']
+  ];
+  let turn=0;
+  const question=()=>{$('#riddle').textContent=quiz[turn][1];$('#explain').textContent=''};
+  question();
+  $('#retry').onclick=()=>{turn=(turn+1)%quiz.length;question()};
+  $('#hint').onclick=()=>$('#explain').textContent=quiz[turn][2];
+  all('[data-guess]').forEach(b=>b.onclick=()=>$('#explain').textContent=b.dataset.guess===quiz[turn][0]?'✓ '+quiz[turn][3]:(en?'Try again · ':'حاول مجددًا · ')+quiz[turn][2]);
   select.onchange = () => {
     key = select.value;
     input.value = '';

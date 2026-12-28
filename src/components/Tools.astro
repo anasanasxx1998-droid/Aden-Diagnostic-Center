@@ -1,4 +1,5 @@
 ---
+import {journeys} from '../data/journeys';
 import { areas, calcs } from '../data/tools';
 import { tr, main } from '../data/site';
 import { ArrowLeft, Scan, Calculator, RotateCcw, ZoomIn, ZoomOut } from '@lucide/astro';
@@ -73,6 +74,7 @@ const { en, p, u } = Astro.props,
         {t(main.tools)} <ArrowLeft />
       </a>
     </div>
+    <div class="row spaced">{journeys.map(j=><a class="chip" href={u(j.path)} data-organ={j.short}>{t(j.short)}</a>)}</div>
     <div class="explorer" data-explorer>
       <section class="stage">
         <div class="row center">
@@ -128,6 +130,7 @@ const { en, p, u } = Astro.props,
             placeholder={t('ابحث عن منطقة|Find an area')}
             aria-label={t('المنطقة|Region')}
           />
+          <div id="organ-result" hidden><a class="btn" id="organ-link"></a></div>
           <select id="area" aria-label={t('تحديد المنطقة|Select region')}>
             <option value="">{t('الجسم كاملًا|Whole body')}</option>
             {areas.map((a) => (
@@ -160,6 +163,13 @@ const { en, p, u } = Astro.props,
         </div>
       </section>
     </div>
+    <section class="note spaced" id="quiz">
+    <h2>{t('حدّد العضو|Name the organ')}</h2>
+    <p id="riddle"></p>
+    <div class="row">{journeys.slice(0,3).map(j=><button data-guess={j.id} class="chip">{t(j.short)}</button>)}</div>
+    <p role="status" id="explain"></p>
+    <button class="link" id="hint">{t('تلميح|Hint')}</button> · <button class="link" id="retry">{t('السؤال التالي|Next question')}</button>
+    </section>
   </>
 )}
 {p === 'calculators' && (
@@ -193,6 +203,7 @@ const { en, p, u } = Astro.props,
   </section>
 )}
 {calc && (calc.fields?<Workbench {calc} {en} {u}/>:<CalculatorView {calc} {en} {u} />)}
+{calc && journeys.filter(j=>j.tools.includes(calc.id)).map(j=><a class="chip" href={u(j.path)}>{t(j.name)}</a>)}
 <script src="../explorer.js"></script>
 <style>
   .map-tease {

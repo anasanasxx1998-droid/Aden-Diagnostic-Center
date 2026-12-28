@@ -108,3 +108,7 @@
 [مصروف الأدوية](http://127.0.0.1:3000/calculators/cost) | [Medicine expenses](http://127.0.0.1:3000/en/calculators/cost)
 [التوفير بعد الإقلاع](http://127.0.0.1:3000/calculators/saving) | [Savings after quitting](http://127.0.0.1:3000/en/calculators/saving)
 [السكر خلال سنة](http://127.0.0.1:3000/calculators/year-sugar) | [Sugar over one year](http://127.0.0.1:3000/en/calculators/year-sugar)
+[القلب · رحلة قطرة دم](http://127.0.0.1:3000/body-map/heart) | [Heart · A drop of blood](http://127.0.0.1:3000/en/body-map/heart)
+[الرئتان · دورة التنفس](http://127.0.0.1:3000/body-map/lungs) | [Lungs · Breathing](http://127.0.0.1:3000/en/body-map/lungs)
+[المعدة · رحلة الطعام](http://127.0.0.1:3000/body-map/stomach) | [Stomach · Digestion](http://127.0.0.1:3000/en/body-map/stomach)
+[رحلة قرص افتراضي](http://127.0.0.1:3000/body-map/tablet) | [Journey of a fictional tablet](http://127.0.0.1:3000/en/body-map/tablet)

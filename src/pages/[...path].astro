@@ -15,6 +15,7 @@ import {
   phone,
   tel,
 } from '../data/site';
+import Journey from '../components/Journey.astro';
 import Layout from '../components/Layout.astro';
 import Home from '../components/Home.astro';
 import Planner from '../components/Planner.astro';
@@ -85,7 +86,7 @@ const back = isDoc
     <Home {en} {u} />
   ) : (
     <>
-      {!isNews && !['tools', 'body-map'].includes(p) && (
+      {!isNews && !p.startsWith('body-map/') && !['tools', 'body-map'].includes(p) && (
         <div class:list={['intro', { person: isDoc }]}>
           <div class="wrap between">
             <div>
@@ -367,7 +368,8 @@ const back = isDoc
             </aside>
           </div>
         )}
-        {(p === 'tools' || p === 'body-map' || p.startsWith('calculators')) && <Tools {p} {en} {u} />}
+        {p.startsWith('body-map/')&& <Journey {p} {en} {u}/>}
+        {(p === 'tools'  || p === 'body-map' || p.startsWith('calculators')) && <Tools {p} {en} {u} />}
         {p === 'energy-guide' && (
           <article class="wrap read">
             <h2>{t('الطاقة في الراحة|At rest')}</h2>

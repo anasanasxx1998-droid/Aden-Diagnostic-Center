@@ -1,0 +1,110 @@
+---
+import {journeys} from '../data/journeys';
+import {tr} from '../data/site';
+import {calcs} from '../data/tools';
+import {ArrowLeft,RotateCcw} from '@lucide/astro';
+const {en,p,u}=Astro.props,t=tr(en),j=journeys.find(x=>x.path===p)!,next=journeys.find(x=>x.id===j.next)!;
+---
+<a class="link" href={u('body-map')}>{t('خريطة الجسم|Body map')} /</a>
+<h1>{t(j.name)}</h1><p>{t(j.desc)}</p>
+<div class="split journey" data-journey={j.id}>
+<section class="scene" aria-label={t('رسم تخطيطي|Diagram')}>
+<svg viewBox="0 0 460 330" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="coral" x2=".9" y2="1"><stop stop-color="#ffab93"/><stop offset=".6" stop-color="#d94955"/><stop offset="1" stop-color="#a2204c"/></linearGradient>
+<linearGradient id="air" x2=".9" y2="1"><stop stop-color="#b7f7fa"/><stop offset="1" stop-color="#1994bd"/></linearGradient>
+</defs>
+<circle cx="230" cy="165" r="144" stroke="#8ce9ff" stroke-opacity=".22" stroke-dasharray="2 6"/>
+<circle cx="230" cy="165" r="117" fill="#1c91b2" fill-opacity=".14"/>
+{j.id==='heart'?
+<g class="organ beating">
+<path d="M226 128C209 50 300 37 305 98" stroke="#bd354c" stroke-width="31"/>
+<path d="M245 66l-3-29m22 23 8-27m11 37 15-21" stroke="#e5716a" stroke-width="13"/>
+<path d="M179 150L155 62M212 164Q212 82 136 97M210 151Q229 90 309 109" stroke="#53b4da" stroke-width="25"/>
+<path d="M180 115C116 127 130 210 219 256Q261 279 284 270Q313 258 313 188C313 121 271 93 227 125Q208 106 180 115" fill="url(#coral)" stroke="#ffb2a6" stroke-width="2"/>
+<path d="M237 121Q196 146 224 186T261 262M232 168Q263 182 290 162M226 190Q196 186 182 207" stroke="#ffcfba" stroke-width="5"/>
+<path d="M139 112C139 153 170 168 211 147Q217 108 167 100" fill="url(#air)"/>
+</g>:j.id==='lungs'?
+<g class="organ breathing">
+<path id="lung" d="M216 95Q206 50 173 92C129 143 101 236 131 265C149 280 197 244 211 228Q221 216 216 95Z" fill="url(#air)" stroke="#bcfaff" stroke-width="2"/>
+<use href="#lung" transform="translate(460 0) scale(-1 1)"/>
+<path d="M230 41V115L179 162M230 115L281 162" stroke="#ffd2b6" stroke-width="15"/>
+<path id="branch" d="M182 158L165 207L143 224M165 207L181 226M176 170L145 169M178 167L199 184" stroke="#efffff" stroke-width="6"/>
+<use href="#branch" transform="translate(460 0) scale(-1 1)"/>
+<path d="M128 289Q228 242 332 289" stroke="#f78581" stroke-width="6"/>
+</g>:j.id==='stomach'?
+<g class="organ">
+<path d="M190 42V94C193 138 251 127 232 180Q212 208 177 198Q143 185 137 222V260H189" stroke="#faa18e" stroke-width="22"/>
+<path d="M203 103Q235 122 251 87C308 21 369 144 289 219Q240 257 172 210L177 184Q232 192 204 144Q190 131 190 104Z" fill="url(#coral)" stroke="#ffbc9f" stroke-width="3"/>
+<path d="M193 194Q256 217 278 148M228 218Q294 209 301 135" stroke="#fdb7a0" stroke-width="5"/>
+<circle class="food" cx="190" cy="46" r="9" fill="#fff5b1"/>
+</g>:
+<g>
+<path d="M68 162H392" stroke="#63c9e3" stroke-dasharray="4 9" stroke-width="3"/>
+{j.stages.map((_,i)=><g class="station" transform={'translate('+(68+i*54)+' 162)'}><circle r="19" fill="#104d70" stroke="#9de8ff"/><text x="0" y="6" fill="white" font-size="17" text-anchor="middle">{i+1}</text></g>)}
+<g class="pill"><rect x="191" y="58" width="78" height="36" rx="18" fill="#fff"/><path d="M230 58h21a18 18 0 0 1 0 36h-21Z" fill="url(#coral)"/></g>
+<g fill="#86eaff">{Array.from({length:10},(_,i)=><circle cx={98+i*29} cy={235+Math.cos(i)*12} r={9-i*.5}/>)}</g>
+</g>}
+</svg>
+<div class="row">
+<button class="chip" data-play></button>
+<button class="chip" data-slow aria-pressed="false">{t('سرعة بطيئة|Slow')}</button>
+<button class="chip" data-again><RotateCcw size={16}/>{t('إعادة|Restart')}</button>
+</div>
+<small>{t('رسم تعليمي مبسّط. الحركة لا تمثل الزمن الفعلي.|Schematic illustration, not real time.')}</small>
+</section>
+<section class="panel">
+<div class="row">{j.stages.map(([title],i)=><button class="chip" data-step aria-label={t(title)}>{i+1}</button>)}</div>
+<div aria-live="polite">{j.stages.map(([title,desc],i)=><div data-frame hidden={i!==0}><h2>{t(title)}</h2><p>{t(desc)}</p></div>)}</div>
+<div class="between"><button class="link" data-prev>{t('السابق|Previous')}</button><button class="link" data-next>{t('التالي|Next')}<ArrowLeft size={18}/></button></div>
+<hr/>
+{j.tools.map(id=>calcs.find(c=>c.id===id)!).map(c=><a class="line" href={u(c.path)}>{t(c.name)}<ArrowLeft size={20}/></a>)}
+<a class="link" href={u(next.path)}>{t(next.name)}<ArrowLeft size={18}/></a>
+</section>
+</div>
+{j.id==='tablet'&&<section class="panel spaced">
+<h2>{t('منحنى التركيز النسبي|Relative concentration')}</h2>
+<p>{t('مثالان افتراضيان لامتصاص أسرع وأبطأ مع نفس الإطراح. تمثل القمة أعلى تركيز في المثال. لا تستخدم الرسم لتوقيت جرعة أو اتخاذ قرار طبي.|Imaginary faster and slower absorption with identical elimination. The peak shows the highest modelled concentration. Never use this for dosing or medical decisions.')}</p>
+<div class="row"><label><input type="checkbox" id="fast" checked/>{t('تحرر فوري · خط متصل|Immediate · solid')}</label><label><input type="checkbox" id="slow" checked/>{t('تحرر ممتد · خط متقطع|Extended · dashed')}</label></div>
+<div id="curves" dir="ltr">
+<svg viewBox="0 0 540 216" width="640" aria-hidden="true">
+<path d="M40 10V182H524" stroke="#536981" fill="none"/>
+{[0,0.5,1].map(n=><text x="8" y={186-160*n}>{n}</text>)}
+{[0,3,6,9,12,15,18,21,24].map(n=><text x={36+20*n} y="206">{n}</text>)}
+<path id="fast-line" fill="none" stroke="#006da6" stroke-width="4"/>
+<path id="slow-line" fill="none" stroke="#ba263a" stroke-width="4" stroke-dasharray="8 5"/>
+</svg></div>
+<label>{t('نصف العمر بالساعات في النموذج |Model half-life in hours ')}<output id="half-label"></output><input type="range" id="half" min="1" max="12" value="4" /></label>
+<p>{t('الأفقي زمن بالساعات، والرأسي تركيز نسبي. نموذج حجرة واحدة بمعدلَي امتصاص افتراضيين ٢ و٠٫٢٥ لكل ساعة.|Hours on the horizontal axis, relative concentration on the vertical. One compartment with illustrative absorption rates of 2 and 0.25 per hour.')}</p>
+<details><summary>{t('جدول القيم|Data table')}</summary><table><thead><tr><th>{t('ساعة|Hour')}</th><th>{t('فوري|Immediate')}</th><th>{t('ممتد|Extended')}</th></tr></thead><tbody id="values"></tbody></table></details>
+</section>}
+<details open class="spaced"><summary>{t('اقرأ الرحلة كاملة|Read the full journey')}</summary>
+<ol>{j.stages.map(([title,desc])=><li><b>{t(title)}</b> · {t(desc)}</li>)}</ol>
+<a class="link" href={j.ref} target="_blank" rel="noreferrer">{t('المصدر العلمي|Reference')} ↗</a>
+</details>
+<script src="../journey.js"></script>
+<style>
+.scene{background:radial-gradient(ellipse at 50% 44%,#115075,#082744 76%);border-radius:22px;color:white;text-align:center;padding:16px}
+.scene>svg{display:block;width:100%;max-height:350px}
+.scene .row{justify-content:center;gap:7px;margin-bottom:12px}
+.scene button,.panel [data-step]{min-height:44px;padding:8px 13px}
+.scene small{color:#c6e9fb}
+.organ,.pill{transform-origin:center;transform-box:fill-box}
+.beating{animation:pump 1.15s infinite}
+.breathing{animation:breathe 5s infinite ease-in-out;transform-origin:50% 15%}
+.pill{animation:release 4s infinite}
+.food{animation:move 5s infinite}
+.journey:not(.playing) svg *{animation-play-state:paused}
+.journey.slow svg *{animation-duration:9s}
+.station.active circle{fill:#be2637;stroke:white;stroke-width:3px}
+@keyframes pump{15%{transform:scale(.93)}26%{transform:scale(1)}38%{transform:scale(.97)}}
+@keyframes breathe{50%{transform:scale(1.08,1.09)}}
+@keyframes release{50%{transform:rotate(-12deg) translateY(8px)}}
+@keyframes move{22%{transform:translateY(64px)}52%{transform:translate(64px,109px)}75%{transform:translate(10px,158px)}94%,100%{transform:translate(-50px,190px);opacity:0}}
+[data-frame]{min-height:163px;padding-top:24px}
+[data-frame] h2{font-size:1.6rem}
+hr{border:none;border-top:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:default}
+table{width:100%;text-align:center}
+#curves{text-align:center}
+</style>

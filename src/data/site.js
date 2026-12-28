@@ -1,3 +1,4 @@
+import {journeys} from './journeys.js';
 export const phone = '784444090',
   tel = 'tel:+967' + phone,
   phones = [
@@ -263,6 +264,7 @@ export const entries = [
   ...packages,
   ...posts,
   ...calcs,
+  ...journeys,
 ];
 export const tr =
   (en = false) =>
