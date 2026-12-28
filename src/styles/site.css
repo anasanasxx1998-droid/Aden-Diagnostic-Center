@@ -795,3 +795,20 @@ form select {
     min-width: 38px;
   }
 }
+.foot .logo em {display:block;background:linear-gradient(110deg,transparent 7%,#ae1922 7% 93%,transparent 93%);text-align:center;margin-top:4px;font:600 .74rem/1.55 var(--head);color:white}
+.depart{display:flex;align-items:center;gap:5px;color:inherit;font-weight:inherit;min-height:46px}
+.depart[aria-expanded=true]{color:var(--blue)}
+.depart[aria-expanded=true] svg{transform:rotate(180deg)}
+#departments,#hits{position:absolute;inset:100% 0 auto;z-index:5;background:white;box-shadow:0 18px 30px #07243726;border-top:1px solid var(--line);padding-block:20px;max-height:70vh;overflow:auto;animation:drop .17s ease-out}
+#departments .grid>div{display:grid;align-content:start;justify-items:start}
+#departments a{padding-block:6px;min-height:44px}
+#departments .row{margin-top:14px}
+#hits{top:calc(100% + 5px);border-radius:12px;padding:8px 16px;font-size:.96rem;max-height:44vh}
+#hits a{display:flex;justify-content:space-between;align-items:center;padding-block:9px;gap:9px;border-bottom:1px solid var(--line)}
+#hits small{color:var(--blue);flex-shrink:0}
+#erase-search{min-height:36px}
+#search p{display:inline-block;margin-inline-end:24px}
+@keyframes drop{from{opacity:0;transform:translateY(-7px)}}
+@media (min-width:1211px) and (max-width:1350px){#nav{gap:13px;font-size:.96rem}}
+@media (max-width:1210px){#departments{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

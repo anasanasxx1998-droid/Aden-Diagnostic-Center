@@ -1,7 +1,7 @@
 ---
 import { tr, main, groups, doctors, posts, address, tel, phone, faqs } from '../data/site';
 import {
-  Activity,
+  Activity, FlaskConical, PackageOpen,
   ArrowUpLeft,
   Phone,
   MapPin,
@@ -37,7 +37,7 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
     <div class="copy">
       <div class="eyebrow">
         <Activity size={26} />
-        {t('عدن  ·  المنصورة  ·  شارع التسعين|Al Mansoura, Aden · 90 Street')}
+        {t('رؤية حديثة في التشخيص|A modern approach to diagnosis')}
       </div>
       <h1>
         {t('مركز ومختبرات|Aden Diagnostic')} <span>{t('عدن التشخيصي|Center & Laboratories')}</span>
@@ -59,7 +59,7 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
       </div>
       <a class="place" href={u('contact')}>
         <MapPin size={18} />
-        {t('كابوتا، أمام فندق الهملايا|Kabota, opposite Himalaya Hotel')}
+        {t('عدن، شارع التسعين، أمام فندق الهملايا|90 Street, Aden · Opposite Himalaya Hotel')}
         <ArrowUpLeft size={16} />
       </a>
     </div>
@@ -67,11 +67,12 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
 </section>
 <div class="wrap">
   <div class="quick">
-    <button data-search>
-      <Search size={24} />
-      <span>{t('ابحث عن طبيب أو خدمة أو أداة صحية|Search for a doctor, service or health tool')}</span>
-      <ArrowLeft size={21} />
-    </button>
+    <div class="instant">
+      <Search size={23}/>
+      <input id="live" type="search" autocomplete="off" aria-label={t('بحث مباشر|Quick search')} aria-controls="hits" placeholder={t('ابحث عن طبيب، فحص أو حاسبة|Search doctors, tests or calculators')}/>
+      <button data-search aria-label={t('كل النتائج|All results')}><ArrowLeft size={22}/></button>
+      <div id="hits" hidden></div>
+    </div>
     <a href={u('schedule')}>
       <CalendarDays />
       {t('مواعيد الأطباء|Doctor hours')}
@@ -80,6 +81,10 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
       <Phone size={21} />
       <span>{t('اتصل بنا|Call us')} <bdi>{phone}</bdi></span>
     </a>
+  </div>
+  <div class="shortcut row">
+    {[['examinations',FlaskConical],['packages',PackageOpen],['calculators',Calculator],['body-map',Scan]].map(([key,Icon]:any)=>
+      <a href={u(key)}><Icon size={19}/>{t(main[key])}</a>)}
   </div>
   <section class="departments">
     <div class="between">
@@ -471,5 +476,28 @@ const urls = ['clinics', 'examinations', 'services/radiology'];
   @media (max-width: 370px) {
     .copy .btn :global(svg) { display: none }
     .quick a { font-size: .83rem }
+  }
+  .instant {display:flex;align-items:center;gap:10px;background:#f1f7fb;border-radius:12px;position:relative;padding-inline:16px 5px}
+  .instant input{background:transparent;margin:0;min-height:54px;border:none;padding:6px 0;font:inherit;font-weight:530;font-size:1rem}
+  .quick .instant button{min-height:44px;padding:10px;background:var(--blue);border-radius:9px}
+  .instant button :global(svg){color:white}
+  .quick{z-index:3;border-radius:17px}
+  .shortcut{justify-content:center;gap:clamp(16px,4vw,62px);margin:22px auto 4px}
+  .shortcut a{display:flex;align-items:center;gap:8px;font:700 1.01rem var(--head);min-height:44px;color:var(--navy)}
+  .shortcut a:hover{color:var(--blue)}
+  .shortcut :global(svg){color:var(--blue)}
+  .hero .copy .eyebrow{color:#d2f6ff}
+  .hero .copy .eyebrow :global(svg){color:#ff828a}
+  .hero .copy h1 span {color:#86ddff}
+  .hero .copy .btn:not(.outline){background:#c22334;color:white;border-color:#ec5562}
+  .hero .copy .btn:not(.outline):hover{background:#a41626}
+  .hero .copy{padding-block:clamp(32px,3.2vw,60px) 74px}
+  .departments {padding-top:26px}
+  @media(max-width:720px){
+   .instant{grid-column:1/-1;padding-inline:10px 5px;gap:6px}
+   .instant input{font-size:.88rem;min-height:52px}
+   .shortcut{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px}
+   .shortcut a{font-size:.94rem}
+   .hero .copy{padding-block:26px calc(var(--photo) - 18px)}
   }
 </style>

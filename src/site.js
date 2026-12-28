@@ -39,7 +39,7 @@ box.onkeydown = (e) => {
 all('[data-search]').forEach(
   (b) =>
     (b.onclick = () => {
-      box.value = '';
+      box.value = b.closest('.instant') ? document.getElementById('live').value : '';
       find();
       search.showModal();
       box.focus();
@@ -184,3 +184,50 @@ all('[data-filter]').forEach((root) => {
   update();
   window.addEventListener('pageshow', update);
 });
+
+const trigger=$('.depart'), panel=$('#departments');
+function reveal(open) {
+  panel.hidden=!open;
+  trigger.setAttribute('aria-expanded',String(open));
+}
+trigger.onclick=()=>reveal(panel.hidden);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && !panel.hidden){reveal(false);trigger.focus()}
+});
+for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+ if(!e.target.closest('.depart,#departments')) reveal(false);
+});
+trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();reveal(true);$('a',panel).focus()}});
+$('#erase-search').onclick=()=>{box.value='';find();box.focus()};
+const live=$('#live'),hits=$('#hits');
+if(live){
+ const render=()=>{
+  const q=live.value.trim();
+  hits.hidden=!q;
+  if(!q)return;
+  const list=all('[data-query]',search).filter(a=>match(q,a.dataset.query))
+   .sort((a,b)=>Number(match(q,b.textContent))-Number(match(q,a.textContent)));
+  hits.replaceChildren();
+  for(const item of list.slice(0,5)){
+    const link=document.createElement('a'),group=document.createElement('small');
+    link.href=item.href;link.textContent=item.textContent.trim();
+    group.textContent=$('h3',item.closest('section')).textContent;
+    link.append(group);hits.append(link);
+  }
+  if(!list.length)hits.textContent=en?'No match. Try another name or call us.':'لم نجد نتيجة. جرّب تهجئة أخرى أو اتصل بنا.';
+ };
+ live.onfocus=live.oninput=render;
+ $('.instant').onkeydown=e=>{
+   if(e.key==='Escape'){live.focus();hits.hidden=true}
+   const a=all('a',hits);
+   if(hits.hidden||!a.length)return;
+   if(e.key==='Enter'&&e.target===live)a[0].click();
+   if(['ArrowDown','ArrowUp'].includes(e.key)){
+    e.preventDefault(); const next=a.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+    (a[next]||live).focus()
+   }
+ };
+ for(const type of ['focusin','pointerdown'])document.addEventListener(type,e=>{if(!e.target.closest('.instant'))hits.hidden=true});
+}
+function openAnswer(){if(/^#q\d+$/.test(location.hash))document.getElementById(location.hash.slice(1))?.setAttribute('open','')}
+openAnswer();window.addEventListener('hashchange',openAnswer);

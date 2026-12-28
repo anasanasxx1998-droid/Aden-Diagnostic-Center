@@ -1,13 +1,15 @@
 ---
 import '../styles/site.css';
-import { main, tr, entries, map, address, phones } from '../data/site';
-import { Menu, Search, Phone, CalendarDays, House, MapPin, Grid2x2, X, ArrowLeft } from '@lucide/astro';
+import { clinics, tests, faqs, main, tr, entries, map, address, phones } from '../data/site';
+import { Menu, Search, Phone, CalendarDays, House, MapPin, Grid2x2, ChevronDown, X, ArrowLeft } from '@lucide/astro';
 const { en = false, path = '', title, desc, lab = false } = Astro.props;
 const t = tr(en),
   u = (s = '') => (en ? '/en/' : '/') + s;
 const nav = ['services', 'doctors', 'tools', 'visit', 'about', 'contact'];
 const links = [
   ...entries,
+  ...faqs.map(([name,desc],i)=>({name,desc,path:'faq#q'+i})),
+
   ...(import.meta.env.DEV && !en
     ? [
         { path: 'studio#drugs/tylenol', name: 'تايلينول · باراسيتامول Tylenol Paracetamol' },
@@ -47,6 +49,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
           '@context': 'https://schema.org',
           '@type': 'MedicalClinic',
           name: t(main['']),
+          logo: new URL('/aden.svg', Astro.site),
           url: Astro.site,
           telephone: phones.map((a) => a[1].slice(4)),
           address: t(address),
@@ -73,8 +76,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
             مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small>
           </span>
         </a>
-        <nav id="nav">
-          {nav.map((p) => (
+        <nav id="nav" aria-label={t('التنقل الرئيسي|Primary')}>
+          <button class="depart" aria-expanded="false" aria-controls="departments">{t(main.services)} <ChevronDown size={15}/></button>
+          {nav.slice(1).map((p) => (
             <a class={path.startsWith(p) ? 'current' : ''} href={u(p)}>
               {t(main[p])}
             </a>
@@ -98,22 +102,34 @@ const url = new URL(Astro.url.pathname, Astro.site);
           </button>
         </div>
       </div>
+        <div id="departments" hidden>
+          <div class="wrap grid">
+            {['clinics','examinations','services/radiology'].map((key,i)=>
+              <div>
+                <a class="link" href={u(key)}>{t(main[key])}<ArrowLeft size={18}/></a>
+                {(i===0?clinics:tests.filter(x=>x.group===key.split('/').pop())).map(x=><a href={u(x.path)}>{t(x.name)}</a>)}
+              </div>)}
+          </div>
+          <div class="wrap row">
+            {['services','packages','schedule','booking'].map(k=><a class="chip" href={u(k)}>{t(main[k])}</a>)}
+          </div>
+        </div>
     </header>
-    <dialog id="menu">
+    <dialog id="menu" aria-label={t("القائمة|Menu")}>
       <div class="between">
         <h2>{t('القائمة|Menu')}</h2>
         <button class="icon" data-close aria-label={t('إغلاق|Close')}>
           <X />
         </button>
       </div>
-      {[...nav, 'clinics', 'schedule', 'examinations', 'packages', 'blog', 'faq', 'privacy'].map((p) => (
+      {[...nav, 'body-map', 'calculators','clinics', 'schedule', 'examinations', 'packages', 'blog', 'faq', 'privacy'].map((p) => (
         <a class="line" href={u(p)}>
           {t(main[p])}
           <ArrowLeft size={17} />
         </a>
       ))}
     </dialog>
-    <dialog id="search">
+    <dialog id="search" aria-label={t("بحث|Search")}>
       <div class="between">
         <h2>{t('البحث في الموقع|Search')}</h2>
         <button class="icon" data-close aria-label={t('إغلاق|Close')}>
@@ -127,6 +143,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         placeholder={t('اسم خدمة، طبيب أو أداة صحية|Service, doctor or tool')}
       />
       <p role="status"></p>
+      <button class="link" id="erase-search">{t('مسح البحث|Clear search')}</button>
       {Object.entries(
         Object.groupBy(
           links.filter((e) => e.path),
@@ -135,7 +152,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
               ? 'أدوية · تجريبي'
               : e.path.startsWith('studio#health')
                 ? 'أمراض وأعراض · مسودات'
-                : e.path.startsWith('doctors/')
+                : e.path.startsWith('faq#') ? 'أسئلة شائعة|Frequently asked questions' : e.path.startsWith('doctors/')
                   ? 'أطباء|Doctors'
                   : e.path.startsWith('blog/')
                     ? 'مقالات|Articles'
@@ -179,6 +196,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
             <img src="/aden.svg" width="52" height="56" alt="" />
             <span>
               مركز عدن التشخيصي<small>ADEN DIAGNOSTIC CENTER</small>
+              <em>رؤية حديثة في التشخيص</em>
             </span>
           </a>
           <p>{t(address)}</p>

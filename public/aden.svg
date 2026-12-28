@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 35 228 248" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="392 126 810 890" role="img">
 <title>مركز عدن التشخيصي</title>
-<defs><linearGradient id="pulse"><stop stop-color="#ac1322"/><stop offset=".6" stop-color="#d53235"/><stop offset="1" stop-color="#b61724"/></linearGradient><linearGradient id="sky"><stop stop-color="#086394"/><stop offset="1" stop-color="#29aadb"/></linearGradient></defs>
-<path fill="url(#pulse)" d="M124 195c8 1 11-1 15-9 6-13 8-21 18-21 14 0 14 30 26 30 8 0 9-11 9-22l2-80c1-32 4-52 20-52 16 0 18 20 19 53l2 106c5-4 9-6 15-8l10 12c-18 6-25 20-26 51-1 15-3 22-7 22-6 0-6-14-6-24l-2-153c0-33-2-43-5-43-4 0-5 13-6 43l-2 73c-1 22-6 36-23 36-18 0-20-18-26-29-6 10-9 29-32 29a7 7 0 0 1-1-14Z"/>
-<path fill="url(#sky)" d="M251 192h30c20 0 35 14 35 33 0 21-15 39-41 39-7 0-14-2-14-9v-34c0-9 12-9 12 0v31c21 3 30-12 30-25 0-14-10-23-23-23h-20Z"/>
-<path fill="url(#sky)" d="M213 151c0 9-9 14-9 20 0 12 18 12 18 0 0-6-8-11-9-20Z"/>
-<path fill="url(#pulse)" d="M322 251c-1-7-9-14-9-20a9 9 0 0 1 18 0c0 6-8 13-9 20Z"/></svg>
+<defs>
+<linearGradient id="pulse" x1="0" y1="0" x2=".15" y2="1">
+<stop stop-color="#df6967"/><stop offset=".19" stop-color="#ac2225"/><stop offset=".44" stop-color="#da4a48"/><stop offset=".53" stop-color="#fc8281"/><stop offset=".72" stop-color="#c73333"/><stop offset=".92" stop-color="#9b1519"/><stop offset="1" stop-color="#d94542"/>
+</linearGradient>
+<linearGradient id="blue" x1=".8" y1=".1" x2=".1" y2="1">
+<stop stop-color="#65c4e9"/><stop offset=".37" stop-color="#389cca"/><stop offset=".55" stop-color="#57b2d9"/><stop offset="1" stop-color="#076192"/>
+</linearGradient>
+<linearGradient id="edge" x2=".3" y2="1"><stop stop-color="#ffffff" stop-opacity=".6"/><stop offset=".5" stop-color="#611316" stop-opacity=".26"/><stop offset="1" stop-opacity=".42"/></linearGradient>
+<path id="a" d="M442 699Q488 704 502 655Q524 591 558 593C624 590 600 709 659 703Q688 702 689 660L697 306Q699 147 766 147Q831 147 832 306L841 717Q867 698 891 689L924 729Q843 775 835 936Q834 989 815 989Q798 989 798 953L782 263Q783 205 767 205Q749 205 749 260L735 648C734 714 697 748 650 748C586 748 583 641 560 641C533 641 545 748 452 748C411 748 410 699 442 699Z"/>
+<path id="d" d="M902 686H1003C1077 684 1128 734 1134 800Q1115 821 1129 849C1107 930 1012 960 945 933Q932 927 932 915V791C932 758 977 757 977 790V904C1030 911 1086 876 1082 810Q1075 730 993 728H937Z"/>
+<path id="water" d="M760 537C757 578 731 588 731 613C731 654 792 653 792 613C792 591 764 578 760 537Z"/>
+<path id="drop" d="M1153 898C1150 864 1128 853 1128 827C1128 786 1184 788 1184 823C1184 845 1160 864 1153 898Z"/>
+<g id="symbol"><use href="#a"/><use href="#d"/><use href="#water"/><use href="#drop"/></g>
+</defs>
+<use href="#symbol" transform="translate(-7 10)" fill="#102e46" opacity=".25"/>
+<g stroke="url(#edge)" stroke-width="5"><use href="#a" fill="url(#pulse)"/><use href="#d" fill="url(#blue)"/><use href="#water" fill="url(#blue)"/><use href="#drop" fill="url(#pulse)"/></g>
+</svg>
