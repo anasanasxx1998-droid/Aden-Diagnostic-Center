@@ -17,7 +17,7 @@ export function parse(field,raw){
  }
  if(field.type==='date'){
    const v=Date.parse(raw+'T00:00:00Z');
-   return v>=Date.UTC(1900,0,1)&&v<=Date.now()&&new Date(v).toISOString().slice(0,10)===raw?v:NaN;
+   return v>=Date.UTC(1900,0,1)&&v<=Date.now()+10800000&&new Date(v).toISOString().slice(0,10)===raw?v:NaN;
  }
  const v=number(raw);
  return v>=field.min && v<=field.max && (!field.integer||Number.isInteger(v))?v:NaN;
