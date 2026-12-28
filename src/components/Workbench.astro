@@ -1,0 +1,51 @@
+---
+import {tr} from '../data/site';
+import {categories,extra} from '../data/extra';
+import {Calculator,RotateCcw,Printer} from '@lucide/astro';
+const {calc:c,en,u}=Astro.props,t=tr(en);
+---
+<section class="split" data-workbench={c.id}>
+<form class="panel" novalidate autocomplete="off">
+<span class="eyebrow">{t(categories[c.cat])}</span>
+<h2>{t('أدخل القيم|Enter values')}</h2>
+{c.fields.map((f:any,i:number)=><label>{t(f.label)}
+<input name={'v'+i} type={f.type} inputmode={f.type==='text'?'decimal':undefined} required/>
+</label>)}
+<p class="warn" role="alert" hidden></p>
+<div class="row spaced"><button type="submit" class="btn"><Calculator size={20}/>{t('احسب|Calculate')}</button>
+<button class="chip" type="button" data-example>{t('جرّب مثالًا|Try example')}</button>
+<button type="reset" class="link"><RotateCcw size={17}/>{t('مسح|Clear')}</button></div>
+</form>
+<div class="note stick result" aria-live="polite" tabindex="-1">
+<span class="eyebrow">{t('على جهازك فقط|On your device only')}</span>
+<div id="output"><p>{t('ابدأ بالمثال أو أدخل قياساتك. تتحدّث النتيجة أثناء التعديل.|Try an example or enter your values. Results update as you edit.')}</p></div>
+<div data-actions hidden>
+<div class="row"><button id="pin" class="chip">{t('ثبّت النتيجة للمقارنة|Pin for comparison')}</button>
+<button data-print class="link"><Printer size={18}/>{t('طباعة أو PDF|Print or PDF')}</button></div>
+</div>
+<p id="baseline"></p>
+</div>
+</section>
+<section class="read block">
+<h2>{t('الحساب وحدوده|Method and limitations')}</h2>
+<p>{t(c.desc)}</p>
+<p>{t('أداة تعليمية تقديرية. لا تقدّم تشخيصًا أو تعليمات علاجية.|An educational estimate. No diagnosis or treatment guidance.')}</p>
+<a class="link" rel="noreferrer" target="_blank" href={c.url}>{t(c.source)} ↗</a>
+<div class="row">
+{extra.filter(x=>x.cat===c.cat&&x.id!==c.id).slice(0,3).map(x=><a class="chip" href={u(x.path)}>{t(x.name)}</a>)}
+<a href={u('calculators')} class="link">{t('كل الحاسبات|All calculators')}</a>
+</div>
+</section>
+<script src="../workbench.js"></script>
+<style is:global>
+#output h2{font-size:clamp(1.7rem,4vw,2.6rem)}
+#output figure{margin:18px 0;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+#output .moon{border-radius:50%;width:134px;height:134px;display:grid;place-items:center;background:conic-gradient(from var(--start),#006da6 var(--a),#da4252 0 var(--b),#d1dee7 0)}
+.moon span{display:grid;place-items:center;width:97px;height:97px;background:white;border-radius:50%;font-size:1rem}
+#output .heart{color:#b52132;font-size:5rem;line-height:1;animation:lub var(--beat) ease-out infinite;transform-origin:center 62%}
+@keyframes lub{0%,25%,50%{transform:scale(1)}12%{transform:scale(1.12)}36%{transform:scale(1.06)}}
+.cube{width:20px;height:20px;background:white;border:1px solid #6d9ab3;box-shadow:3px 3px #94bfd6;border-radius:3px}
+#output .bars{display:flex;align-items:end;gap:6px;height:108px;direction:ltr}
+.bars i{flex:1;background:#006da6;border-radius:4px 4px 0 0}
+#baseline:not(:empty){border-top:1px solid var(--line);padding-top:12px}
+</style>

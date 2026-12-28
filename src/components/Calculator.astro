@@ -128,11 +128,16 @@ const methods = {
         <Calculator size={20} />
         {t('احسب|Calculate')}
       </button>
+      <button class="chip" type="button" id="example">{t('جرّب مثالًا|Try example')}</button>
       <button class="link" type="reset">
         <RotateCcw size={17} />
         {t('ابدأ من جديد|Reset')}
       </button>
     </div>
+    {measure&& <details><summary>{t('إعادة استخدام القياسات في هذا التبويب|Reuse measurements in this tab')}</summary>
+      <p>{t('اختياري. احفظ القياسات المتوافقة مؤقتًا دون الجنس أو تواريخ الدورة.|Optional. Save compatible values temporarily, excluding sex and cycle dates.')}</p>
+      <div class="row"><button type="button" id="save-measures" class="chip">{t('حفظ|Save')}</button><button type="button" id="use-measures" class="chip">{t('استعادة|Restore')}</button><button type="button" id="forget-measures" class="link">{t('مسح القياسات|Forget measurements')}</button></div>
+      <p id="measure-notice" role="status"></p></details>}
   </form>
   <div class="note stick result" aria-live="polite" tabindex="-1">
     <span class="eyebrow">{t('نتيجتك التقديرية|Your estimate')}</span>
@@ -149,6 +154,7 @@ const methods = {
       <button class="chip" id="revise">
         {t('عدّل البيانات|Edit inputs')}
       </button>
+      <button data-print class="link">{t('طباعة أو PDF|Print or PDF')}</button>
       {id === 'bmr' && (
         <button class="link" data-energy={u('calculators/energy')}>
           {t('نقل القيم لمرة واحدة إلى حاسبة السعرات|Use these values once for daily calories')}

@@ -2,6 +2,8 @@
 import { areas, calcs } from '../data/tools';
 import { tr, main } from '../data/site';
 import { ArrowLeft, Scan, Calculator, RotateCcw, ZoomIn, ZoomOut } from '@lucide/astro';
+import {categories} from '../data/extra';
+import Workbench from './Workbench.astro';
 import CalculatorView from './Calculator.astro';
 const { en, p, u } = Astro.props,
   t = tr(en),
@@ -168,6 +170,10 @@ const { en, p, u } = Astro.props,
       placeholder={t('ماذا تريد أن تحسب؟|What do you want to calculate?')}
       aria-label={t('بحث الحاسبات|Search calculators')}
     />
+    <div class="between spaced"><select name="category" aria-label={t('الغرض|Category')} style="max-width:320px">
+<option value="">{t('كل الفئات|All categories')}</option>
+{Object.entries(categories).filter(([key])=>calcs.some(c=>c.cat===key)).map(([key,name])=><option value={key}>{t(name)}</option>)}</select>
+<span>{t('الأدوات|Tools')} <b data-count></b></span><button class="link" data-reset>{t('مسح البحث|Clear filters')}</button></div>
     <p class="empty" hidden>
       {t('ما وجدنا نتيجة|No matches')}{' '}
       <button class="link" data-reset>
@@ -175,39 +181,18 @@ const { en, p, u } = Astro.props,
       </button>
     </p>
     <div class="grid">
-      {calcs.map((c, i) => (
-        <a href={u(c.path)} data-item={[c.name, c.desc, c.id, c.source].join(' ')} class="card">
-          <span class="eyebrow">
-            <Calculator />
-            {t(
-              i < 4
-                ? 'الجسم والطاقة|Body & energy'
-                : i === 4
-                  ? 'الماء والترطيب|Hydration'
-                  : 'الدورة والحمل|Cycle & pregnancy',
-            )}
-          </span>
-          <h2 class="item-title">{t(c.desc)}</h2>
-          <p>
-            {t(
-              i >= 5
-                ? 'تاريخ آخر دورة وطولها|Last period and cycle length'
-                : i === 4
-                  ? 'فئة الاحتياج للبالغين|Adult reference group'
-                  : i === 3
-                    ? 'الطول ومحيط الخصر|Height and waist'
-                    : 'الطول والوزن|Height and weight',
-            )}
-          </p>
-          <span class="link">
-            {t(c.name)} <ArrowLeft />
-          </span>
+      {calcs.map(c=>(
+        <a href={u(c.path)} data-category={c.cat} data-item={[c.name,c.desc,c.id,c.source,categories[c.cat]].join(' ')} class="card">
+          <span class="eyebrow"><Calculator size={20}/>{t(categories[c.cat])}</span>
+          <h2 class="item-title">{t(c.name)}</h2>
+          <p>{c.fields?c.fields.map((f:any)=>t(f.label)).join(' · '):t(c.desc)}</p>
+          <span class="link">{t('افتح الحاسبة|Open calculator')} <ArrowLeft size={18}/></span>
         </a>
       ))}
     </div>
   </section>
 )}
-{calc && <CalculatorView {calc} {en} {u} />}
+{calc && (calc.fields?<Workbench {calc} {en} {u}/>:<CalculatorView {calc} {en} {u} />)}
 <script src="../explorer.js"></script>
 <style>
   .map-tease {

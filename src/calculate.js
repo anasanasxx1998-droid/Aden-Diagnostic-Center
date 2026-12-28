@@ -1,3 +1,4 @@
+import * as math from './data/formulas';
 import { $, en } from './site';
 const root = $('[data-calc]');
 if (root) {
@@ -9,14 +10,7 @@ if (root) {
     alert = $('[role=alert]', form),
     result = $('#estimate'),
     initial = result.innerHTML;
-  const num = (v) =>
-    Number(
-      v
-        .trim()
-        .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632)
-        .replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 1776)
-        .replace(/[٫,،]/g, '.'),
-    );
+  const num=math.number;
   const imperial = () => val('unit') === 'us';
   function units() {
     if (!field('unit')) return;
@@ -32,6 +26,31 @@ if (root) {
         for (const [k, v] of Object.entries(tmp.inputs)) if (field(k)) field(k).value = v;
     } catch {}
   units();
+  const profileKey='adc-measures';
+  const measures=['age','height','second','unit'].filter(k=>field(k)&&!(id==='fat'&&k==='second'));
+  const status=$('#measure-notice');
+  if(status){
+   $('#save-measures').onclick=()=>{
+    if(!measures.filter(k=>k!=='unit').every(k=>num(val(k))>0)){status.textContent=t('أكمل القياسات أولًا','Complete measurements first');return}
+    try{sessionStorage.setItem(profileKey,JSON.stringify(Object.fromEntries(measures.map(k=>[k,val(k)]))));status.textContent=t('حُفظت القياسات لهذا التبويب','Saved in this tab')}catch{status.textContent=t('الحفظ غير متاح','Storage unavailable')}
+   };
+   $('#use-measures').onclick=()=>{
+    try{
+      const data=JSON.parse(sessionStorage.getItem(profileKey));
+      if(!data)throw Error();
+      if(data.unit!==val('unit')){field('unit').value=data.unit;field('unit').dispatchEvent(new Event('change'))}
+      for(const k of measures)if(data[k])field(k).value=data[k];
+      units();invalidate();status.textContent=t('راجع القيم قبل الحساب','Review imported values')
+    }catch{status.textContent=t('لا توجد قياسات متاحة','No stored measurements')}
+   };
+   $('#forget-measures').onclick=()=>{form.reset();try{sessionStorage.removeItem(profileKey);sessionStorage.removeItem('transfer')}catch{}status.textContent=t('مُسحت القياسات','Measurements cleared')};
+  }
+  $('#example').onclick=()=>{
+    const sample={eligible:'yes',sex:'m',age:30,unit:'metric',height:175,second:id==='fat'?85:70,start:new Date(Date.now()-7*86400000).toISOString().slice(0,10),lengthDays:28,factor:'1.375'};
+    for(const [k,v] of Object.entries(sample))if(field(k))field(k).value=v;
+    if(field('regular'))field('regular').checked=true;
+    units();form.requestSubmit();
+  };
   function invalidate() {
     alert.hidden = true;
     result.innerHTML = initial;
@@ -127,7 +146,7 @@ if (root) {
           timeZone: 'UTC',
         });
       const due = id === 'due',
-        first = start + day * (due ? len + 252 : len - 16);
+        first = math.cycle(start,len,due);
       value = fmt(first) + (due ? '' : ' – ' + fmt(first + 6 * day));
       meaning = due
         ? t(
@@ -144,7 +163,7 @@ if (root) {
           );
       calendar = Array.from({ length: 7 }, (_, i) => new Date(first + day * (due ? i - 3 : i)));
     } else if (id === 'water') {
-      value = (male ? 3.7 : 2.7) + t(' لتر يوميًا', ' L/day');
+      value = math.hydration(male) + t(' لتر يوميًا', ' L/day');
       meaning = t(
         'إجمالي الماء من الطعام وجميع المشروبات، بما فيها ماء الشرب. لا يلزم شرب كامل المقدار كماء صافٍ.',
         'Includes moisture in food and all drinks. This is not a target for plain water alone.',
@@ -161,8 +180,8 @@ if (root) {
       if (!(w >= (id === 'fat' ? 40 : 25) && w <= (id === 'fat' ? 220 : 400)))
         return fail('second', t('تحقق من القياس ووحدته.', 'Check this measurement and its units.'));
       if (id === 'bmi') {
-        const bmi = +(w / (h / 100) ** 2).toFixed(1);
-        value = bmi + t(' كغ/م²', ' kg/m²');
+        const bmi = math.bmi(w,h);
+        value = math.fmt(bmi) + t(' كغ/م²', ' kg/m²');
         meaning =
           [
             t('أقل من النطاق المعتاد', 'Underweight'),
@@ -173,7 +192,7 @@ if (root) {
           t(' حسب تصنيف البالغين. لا يكفي المؤشر لتقييم صحتك.', ' by adult BMI criteria. Screening only.');
         meter = bmi / 50;
       } else if (id === 'fat') {
-        const fat = (male ? 64 : 76) - (20 * h) / w;
+        const fat = math.fat(h,w,male);
         if (!(fat > 0 && fat < 75))
           return fail('second', t('القيم خارج نطاق التقدير. راجع القياس.', 'Outside the estimation range.'));
         value = fat.toFixed(1) + '%';
@@ -183,7 +202,7 @@ if (root) {
           'Estimated body fat as a fraction of total mass, not a direct measurement.',
         );
       } else {
-        const rest = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161),
+        const rest = math.rest(w,h,age,male),
           factor = Number(val('factor') || 1);
         if (rest < 500) return fail('second', t('تحقق من توافق القياسات.', 'Check measurements.'));
         value = Math.round(rest * factor) + t(' سعرة حرارية/يوم', ' kcal/day');

@@ -1,3 +1,4 @@
+import {extra} from './extra.js';
 export const calcs = [
   [
     'bmi',
@@ -48,7 +49,8 @@ export const calcs = [
     'NHS',
     'https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/',
   ],
-].map(([id, name, desc, source, url]) => ({ id, name, desc, source, url, path: 'calculators/' + id }));
+].map(([id,name,desc,source,url],i)=>({id,name,desc,source,url,path:'calculators/'+id,cat:i<5?'body':'family',fields:null}));
+calcs.push(...extra);
 export const areas = [
   ['head', 'الرأس|Head', 50, 8, 'neurology'],
   ['neck', 'الرقبة|Neck', 50, 15, ''],
