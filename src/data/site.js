@@ -187,7 +187,7 @@ export const posts = [
   [
     'hashed-health-complex',
     'جهاز مخبري لمجمع حاشد الصحي|Lab equipment for Hashed Health Complex',
-    'مايو 2026|May 2026',
+    '17 مايو 2026|17 May 2026',
     'قدّم مركز عدن التشخيصي جهازًا مخبريًا لدعم خدمات الفحص بمجمع حاشد الصحي في عدن. للاستفسار عن خدمات المجمع، تواصل مع إدارته مباشرة.|The center supported diagnostic services at Hashed Health Complex in Aden with a laboratory device. Contact the complex for its services.',
     856235,
   ],
@@ -195,14 +195,14 @@ export const posts = [
     'ramadan-medical-camp',
     'مخيم القلب والسكري وضغط الدم|Heart, diabetes and blood pressure camp',
     'رمضان 2026|Ramadan 2026',
-    'شارك المركز مع مؤسسة شريان عدن الطبية الخيرية وشركة همم حضرموت في المخيم الرمضاني. انتهى المخيم، ويمكنك حاليًا مراجعة جدول عيادة الباطنة والقلب.|The center participated with Sharyan Aden Medical Charity and Himam Hadramout. The camp has ended. See current clinic hours before visiting.',
+    'أقامت مؤسسة شريان عدن الطبية الخيرية بالتعاون مع المركز مخيمًا من 10 إلى 17 رمضان لأمراض القلب والسكري وارتفاع ضغط الدم. انتهت فترة المخيم. لمعرفة مواعيد العيادة الحالية، راجع الجدول واتصل قبل الزيارة.|Sharyan Aden Medical Charity and the center held a clinic for heart disease, diabetes and high blood pressure from 10 to 17 Ramadan. The event has ended. Check the schedule and call before visiting.',
     841314,
   ],
   [
     'new-center-opening',
     'افتتاح مقر شارع التسعين وتوسعة المختبر|90 Street opening and lab expansion',
     '14 فبراير 2026|14 February 2026',
-    'افتُتح مقر المركز في المنصورة يوم السبت في مبنى من طابقين. شملت التوسعة افتتاح المختبر الجديد، فأصبح بإمكان الزائر مراجعة العيادات وإجراء الفحوصات في مقر واحد.|The two-storey center opened on Saturday in Al Mansoura. A newly expanded laboratory brings tests and specialist visits under one roof.',
+    'افتُتح مقر المركز في المنصورة يوم السبت 14 فبراير 2026. وخلال جولة في العيادات، شرح مدير عام المركز آنذاك، الدكتور عبده فاضل علي، توسعة المختبر الجديد وخدماته، ومنها فحوصات الأنسجة والجينات. اتصل بالمختبر للتأكد من توفر الفحص المطلوب حاليًا.|The Al Mansoura facility opened on 14 February 2026. During a tour, Dr. Abdo Fadel Ali, then director general, described the laboratory expansion and services including tissue and genetic testing. Call the laboratory to check current availability.',
     838963,
   ],
 ].map(([id, name, date, desc, ref]) => ({ id, name, date, desc, path: 'blog/' + id, ref }));
