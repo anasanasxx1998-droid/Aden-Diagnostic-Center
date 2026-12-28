@@ -1,0 +1,47 @@
+---
+import {packages,tests,tr,tel,phone} from '../data/site';
+import {ClipboardList} from '@lucide/astro';
+const {en,p,u,id}=Astro.props,t=tr(en);
+const compare=p.startsWith('packages');
+const options=[...tests.filter(x=>x.group==='examinations'),...packages];
+---
+<section class="plan" data-plan data-id={id} data-mode={p} hidden={p==='booking'}>
+{ id ? <button class="chip" data-toggle={id}><ClipboardList size={18}/>{t(compare?'أضف للمقارنة|Compare package':'أضف للحقيبة|Add to test list')}</button> :
+  <details open={p==='packages'||p==='visit'}>
+  <summary><ClipboardList size={19}/> {t(compare?'قارن حتى ثلاث باقات|Compare up to three packages':'حقيبة الفحوصات والتحضير|Test list and preparation')} <b data-total></b></summary>
+  <p>{t('تُحفظ اختياراتك في هذا التبويب فقط. لا نرسلها عند الاتصال أو مشاركة دليل الزيارة.|Selections stay in this tab. Calling or sharing the guide does not send them.')}</p>
+  {p!=='booking'&& <div class="row select-plan"><select aria-label={t('أضف إلى القائمة|Choose item')} data-pick>
+  {options.filter(x=>p==='visit'||compare===x.id.startsWith('pack-')).map(x=><option value={x.id}>{t(x.name)}</option>)}</select>
+  <button class="chip" data-add>{t('إضافة|Add')}</button></div>}
+  <div data-chosen class="row"></div>
+  <div data-compare></div>
+  <div data-prep hidden>
+    <h3>{t('أسئلة التحضير لموظف المختبر|Ask the laboratory')}</h3>
+    <ul>
+      <li>{t('هل يتوفر الفحص المطلوب بالاسم المكتوب في طلب الطبيب؟|Is the exact test on my referral available?')}</li>
+      <li>{t('هل يحتاج الفحص إلى صيام أو عينة معينة؟ متى أحضر؟|Is fasting or a particular sample required? When should I arrive?')}</li>
+      <li>{t('ما التكلفة الكاملة ومتى وكيف أستلم النتائج؟|What is the full price and how and when can I collect my results?')}</li>
+    </ul>
+    <p>{t('لا تبدأ صيامًا أو تغيّر دواءً بناءً على القائمة. أكّد التعليمات مع المختص.|Confirm instructions with your clinician before fasting or changing medication.')}</p>
+    <div class="row"><a class="btn" href={tel}>{t('اتصل للاستفسار|Call')} {phone}</a>
+    <button class="chip" data-print>{t('طباعة التحضير|Print checklist')}</button><button class="link" data-clear>{t('مسح الكل|Clear all')}</button></div>
+  </div>
+  </details>}
+  <p role="status" data-status></p>
+  {id && <a class="link" href={u(compare?'packages':'visit')}>{t(compare?'عرض المقارنة|View comparison':'فتح حقيبتي|Open list')}</a>}
+  <script type="application/json" is:inline set:html={JSON.stringify(options.map(o=>[o.id,t(o.name)])).replaceAll('<','\\u003c')} />
+</section>
+<script src="../planner.js"></script>
+<style>
+.plan{padding:14px 0;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.plan summary{font:720 1.18rem var(--head);color:var(--blue)}
+.plan svg{vertical-align:middle}
+.plan select{flex:1;width:auto}
+.plan [data-chosen]{margin:16px 0}
+.plan p:empty{display:none}
+.plan :global(table){width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.91rem}
+.plan :global(th),.plan :global(td){padding:10px;border:1px solid var(--line);text-align:start;overflow-wrap:anywhere}
+.plan :global(thead th){background:var(--ice);position:sticky;top:74px;z-index:1}
+@media(max-width:720px){.plan :global(td),.plan :global(th){padding:6px 3px;font-size:.82rem}.plan :global(thead th){top:70px}}
+@media print{.plan button,.select-plan{display:none} .plan :global(thead th){position:static}}
+</style>

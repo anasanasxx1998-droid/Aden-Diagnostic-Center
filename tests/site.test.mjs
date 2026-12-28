@@ -48,6 +48,7 @@ test('Review-only pages, sample medicines and simulated forms stay out of the st
 test('Internal page links and section anchors resolve in both languages', () => {
   const pages = new Map();
   const appointments = new Set([...doctors, ...services, ...packages].map((entry) => entry.id));
+  for (const d of doctors) for (const s of d.slots) appointments.add(d.id+'/'+d.id+s.d+s.p);
   for (const file of readdirSync('dist', { recursive: true }).filter((path) => path.endsWith('.html'))) {
     const html = readFileSync(join('dist', file), 'utf8');
     const path = '/' + file.replace(/index\.html$/, '').replace(/\/$/, '');

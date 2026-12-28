@@ -5,9 +5,10 @@ const { en, u } = Astro.props,
   t = tr(en);
 ---
 
-<div class="split">
+<div class="split booking">
   <section class="panel">
-    <h2>{t('خطّط لموعدك|Plan your appointment')}</h2>
+    <h2>{t('اختر الخدمة أو الطبيب|Select a service or doctor')}</h2>
+    <p>{t('يمكنك الاستفسار مباشرة إن لم تعرف القسم المناسب.|Choose a general enquiry if unsure.')}</p>
     <label>
       {t('الخدمة أو الطبيب|Service or doctor')}
       <select id="selection">
@@ -20,13 +21,16 @@ const { en, u } = Astro.props,
           ] as const
         ).map(([list, name]) => (
           <optgroup label={t(name)}>
-            {list.map((i: { id: string | number; name: string }) => (
-              <option value={i.id}>{t(i.name)}</option>
+            {list.map((i: { id: string | number; name: string; clinic?: {name: string} }) => (
+              <option value={i.id} data-clinic={i.clinic ? t(i.clinic.name) : ""}>{t(i.name)}</option>
             ))}
           </optgroup>
         ))}
       </select>
     </label>
+    <div id="specialty"></div>
+    <h2>{t('حدّد تفضيلك|Choose your preference')}</h2>
+    <p id="reason" role="status" hidden></p>
     <label>
       {t('الفترة المفضلة · حسب التوفر|Preferred time · subject to availability')}
       <select id="when">
@@ -45,22 +49,25 @@ const { en, u } = Astro.props,
         )}
       </select>
     </label>
+    <div class="row" id="periods"></div>
     <p>
       {t(
         'الوقت تفضيلي. راجع اختيارك ثم اذكره لموظف الحجز هاتفياً. لا تُرسل معلوماتك عبر الموقع.|This is a preference. Review and mention your choice by phone. Nothing is submitted online.',
       )}
     </p>
+    <div class="row"><a class="btn" href="#review">{t('مراجعة الاختيار|Review selection')}</a>
     <a class="link" href={u('schedule')}>
       {t(main.schedule)} ←
-    </a>
+    </a></div>
   </section>
-  <aside class="note stick">
-    <h2>{t('ملخص الزيارة|Visit summary')}</h2>
+  <aside class="note stick" tabindex="-1" id="review">
+    <h2>{t('راجع واتصل|Review and call')}</h2>
+    <p>{t('يمكنك قراءة هذا الملخص لموظف الحجز|Read this to reception')}</p>
     <p id="summary" role="status"></p>
-    <a class="btn" href={tel}>
+    <div class="row"><a class="btn" href={tel}>
       <Phone size={20} />
       {t('اتصل للحجز|Call to book')} <bdi>{phone}</bdi>
-    </a>
+    </a><button class="chip" data-copy={phone}>{t('نسخ الرقم|Copy number')}</button></div>
     <p>
       {t(
         'لم يُحجز موعد بعد. يؤكّد الموظف الموعد أثناء المكالمة. للتعديل أو الإلغاء اتصل بالرقم نفسه.|No appointment has been made. Staff confirm by phone. Use the same number to change or cancel.',
@@ -82,16 +89,38 @@ const { en, u } = Astro.props,
 <script>
   const s = document.querySelector<HTMLSelectElement>('#selection')!,
     w = document.querySelector<HTMLSelectElement>('#when')!;
+  const en=document.documentElement.lang==='en', say=(ar:string,english:string)=>en?english:ar;
+  const periods=document.getElementById('periods')!, reason=document.getElementById('reason')!;
   function refresh() {
     const doctor = Array.from(w.options).some((o) => o.dataset.owner === s.value);
+    const prior=w.selectedOptions[0];
     for (const o of Array.from(w.options))
-      o.hidden = !!o.value && o.dataset.owner !== (doctor ? s.value : 'general');
-    if (w.selectedOptions[0]?.hidden) w.selectedIndex = 0;
+      o.disabled=o.hidden = !!o.value && o.dataset.owner !== (doctor ? s.value : 'general');
+    const valid=Array.from(w.options).filter(o=>!o.hidden && o.value);
+    reason.hidden=true;
+    if (prior?.hidden) {
+      const equivalent=valid.find(o=>o.textContent===prior.textContent);
+      w.value=equivalent?.value||'';
+      if(!equivalent){
+        reason.hidden=false;
+        reason.textContent=say('تغيّر جدول الحضور مع اختيارك. حدّد فترة أخرى أو اسأل عند الاتصال.','The schedule changed. Choose a new preference or ask by phone.');
+      }
+    }
+    periods.replaceChildren();
+    for(const option of valid){
+      const button=document.createElement('button');
+      button.className='chip';button.textContent=option.textContent;
+      button.setAttribute('aria-pressed',String(option.selected));
+      button.onclick=()=>{w.value=option.value;refresh();(periods.children[valid.indexOf(option)] as HTMLElement)?.focus({preventScroll:true})};
+      periods.append(button);
+    }
+    const clinic=s.selectedOptions[0].dataset.clinic;
+    document.getElementById('specialty')!.textContent=clinic?say('دوام الطبيب · ','Doctor schedule · ')+clinic:'';
     const lang = document.querySelector<HTMLAnchorElement>('.lang');
     if (lang) lang.hash = [s.value, w.value].join('/');
     history.replaceState({ booking: [s.value, w.value] }, '');
     document.querySelector('#summary')!.textContent =
-      s.selectedOptions[0].textContent + ' · ' + w.selectedOptions[0].textContent;
+      say('أرغب في الاستفسار عن ','I would like to enquire about ')+s.selectedOptions[0].textContent + (clinic?' · '+clinic:'') + ' · ' + (w.value?say('أفضّل ','I prefer '):'')+ w.selectedOptions[0].textContent;
     const demo = document.querySelector<HTMLAnchorElement>('#demo-book');
     if (import.meta.env.DEV && demo) demo.href = '/studio#book/' + s.value + '/' + w.value;
   }
@@ -102,3 +131,14 @@ const { en, u } = Astro.props,
   s.onchange = refresh;
   w.onchange = refresh;
 </script>
+<style>
+.booking h2{font-size:1.35rem;display:flex;align-items:center;gap:12px}
+.booking{counter-reset:step}
+.booking h2:before{counter-increment:step;content:counter(step);display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:var(--navy);color:white;font-size:1rem;flex:none}
+#summary{background:white;padding:18px;border-inline-start:4px solid var(--blue);font-weight:600;color:var(--navy);border-radius:8px}
+#specialty{color:var(--blue);font-weight:600;margin-block:8px 24px}
+#periods{gap:8px;margin-top:12px}
+#periods :global(button){font-size:.93rem;padding:8px 13px}
+#reason{color:#97222c}
+#review:focus{outline:3px solid var(--blue);outline-offset:4px}
+</style>

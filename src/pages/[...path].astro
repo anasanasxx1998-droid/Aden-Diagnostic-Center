@@ -17,6 +17,7 @@ import {
 } from '../data/site';
 import Layout from '../components/Layout.astro';
 import Home from '../components/Home.astro';
+import Planner from '../components/Planner.astro';
 import Booking from '../components/Booking.astro';
 import Visit from '../components/Visit.astro';
 import { ArrowLeft, Phone, UserRound, CalendarDays, List, Funnel, Search, Activity } from '@lucide/astro';
@@ -105,6 +106,7 @@ const back = isDoc
         </div>
       )}
       <div class="wrap block">
+        {['packages','examinations','visit','services','booking'].includes(p) && <Planner {en} {p} {u} />}
         {items.length > 0 && (
           <section data-filter>
             <div class="spaced">
@@ -246,10 +248,12 @@ const back = isDoc
                     <a href={u(i.path)}>{t(i.name)}</a>
                   </h2>
                   <p>{t(i.desc)}</p>
+                  {p==='doctors' && <p class="days">{[...new Set(i.slots.map((slot:{d:number})=>t(days[slot.d])))].join(' · ')}</p>}
                   {p === 'schedule' &&
                     i.slots.map((s: { d: number; p: number; time: string }) => (
                       <div class="line" data-slot={'' + s.d + s.p}>
                         {hours(s)}
+                        <a class="link" href={u('booking#'+i.id+'/'+i.id+s.d+s.p)}>{t('اختيار|Choose')}</a>
                       </div>
                     ))}
                   <a class="link" href={u(i.path)}>
@@ -292,6 +296,7 @@ const back = isDoc
                       <span>
                         <bdi dir="ltr">{s.time}</bdi> {t(shifts[s.p])}
                       </span>
+                      <a class="chip" href={u('booking#'+e.id+'/'+e.id+s.d+s.p)}>{t('أفضّل هذا اليوم|Prefer this day')}</a>
                     </div>
                   ))}
                   <p>
@@ -336,6 +341,7 @@ const back = isDoc
               ))}
             </section>
             <aside class="note stick">
+              {(e.group==='examinations'||p.startsWith('packages/')) && <Planner {en} {p} {u} id={e.id}/>}
               <h2>{t(main.booking)}</h2>
               <p>{t(name)}</p>
               <div class="row">

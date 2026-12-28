@@ -812,3 +812,8 @@ form select {
 @media (min-width:1211px) and (max-width:1350px){#nav{gap:13px;font-size:.96rem}}
 @media (max-width:1210px){#departments{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print {
+  body:has(.plan details[open] [data-prep]:not([hidden])) main .wrap.block > :not(.plan){display:none}
+  .plan [data-chosen] button.chip{display:inline-flex!important}
+  .plan [data-status],.plan button[data-print],.plan [data-clear],.plan [data-compare] label{display:none}
+}
